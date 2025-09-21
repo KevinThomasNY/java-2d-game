@@ -16,6 +16,7 @@ public class Player extends Entity{
     public final int screenX;
     public final int screenY;
     public int hasKey = 0;
+    int standCounter;
 
     public Player(GamePanel gp, KeyHandler keyH){
         this.gp = gp;
@@ -107,6 +108,12 @@ public class Player extends Entity{
                     spriteNum = 1;
                 }
                 spriteCounter = 0;
+            }
+        } else {
+            standCounter++;
+            if(standCounter == 20){
+            spriteNum = 1;
+            standCounter = 0;
             }
         }
 
