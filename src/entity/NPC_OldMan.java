@@ -16,6 +16,7 @@ public class NPC_OldMan extends Entity{
         direction = "down";
         speed = 1;
         getImage();
+        setDialogue();
     }
 
     public void getImage(){
@@ -28,7 +29,12 @@ public class NPC_OldMan extends Entity{
         right1 = setup("/npc/oldman_right_1");
         right2 = setup("/npc/oldman_right_2");
     }
-
+    public void setDialogue(){
+        dialogues[0] = "Hello, lad.";
+        dialogues[1] = "So you've come to this island to \nfind the treasure? .";
+        dialogues[2] = "I used to be a great wizard but now... \nI'm a bit too old for taking an adventure.";
+        dialogues[3] = "Well, good luck on you.";
+    }
     public void setAction(){
         actionLockCounter++;
         if(actionLockCounter == 120){
@@ -49,6 +55,9 @@ public class NPC_OldMan extends Entity{
             actionLockCounter = 0;
         }
 
+    }
+    public void speak(){
+        super.speak();
     }
 
 }

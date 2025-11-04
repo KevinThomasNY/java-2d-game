@@ -127,8 +127,12 @@ public class Player extends Entity{
 
     private void interactNPC(int i) {
         if(i != 999){
-            System.out.println("NPC Interacted");
+            if(gp.keyH.enteredPressed == true){
+                gp.gameState = gp.dialogueState;
+                gp.npc[i].speak();
+            }
         }
+        gp.keyH.enteredPressed = false;
     }
 
     public void draw(Graphics2D g2){
