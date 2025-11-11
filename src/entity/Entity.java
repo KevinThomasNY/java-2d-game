@@ -2,6 +2,7 @@ package entity;
 
 import main.GamePanel;
 import main.UtilityTool;
+import main.Direction;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -14,7 +15,7 @@ public class Entity {
     public int speed;
 
     public BufferedImage up1, up2, down1, down2, left1, left2, right1, right2;
-    public String direction;
+    public Direction direction;
 
     public int spriteCounter = 0;
     public int spriteNum = 1;
@@ -37,20 +38,7 @@ public class Entity {
         gp.ui.currentDialogue = dialogues[dialogueIndex];
         dialogueIndex++;
 
-        switch(gp.player.direction){
-            case "up":
-                direction = "down";
-                break;
-            case "down":
-                direction = "up";
-                break;
-            case "left":
-                direction = "right";
-                break;
-            case "right":
-                direction = "left";
-                break;
-        }
+        direction = gp.player.direction.getOpposite();
     }
     public void update(){
         setAction();
@@ -63,16 +51,16 @@ public class Entity {
         // If collision is false, player can move
         if(collisionOn == false){
             switch(direction){
-                case "up":
+                case UP:
                     worldY -= speed;
                     break;
-                case "down":
+                case DOWN:
                     worldY += speed;
                     break;
-                case "left":
+                case LEFT:
                     worldX -= speed;
                     break;
-                case "right":
+                case RIGHT:
                     worldX += speed;
                     break;
             }
@@ -96,7 +84,7 @@ public class Entity {
         if (worldX + gp.tileSize > gp.player.worldX - gp.player.screenX && worldX - gp.tileSize < gp.player.worldX + gp.player.screenX && worldY + gp.tileSize > gp.player.worldY - gp.player.screenY && worldY - gp.tileSize < gp.player.worldY + gp.player.screenY) {
 
             switch(direction) {
-                case "up":
+                case UP:
                     if(spriteNum == 1){
                         image = up1;
                     }
@@ -104,7 +92,7 @@ public class Entity {
                         image = up2;
                     }
                     break;
-                case "down":
+                case DOWN:
                     if(spriteNum == 1){
                         image = down1;
                     }
@@ -112,7 +100,7 @@ public class Entity {
                         image = down2;
                     }
                     break;
-                case "left":
+                case LEFT:
                     if(spriteNum == 1){
                         image = left1;
                     }
@@ -120,7 +108,7 @@ public class Entity {
                         image = left2;
                     }
                     break;
-                case "right":
+                case RIGHT:
                     if(spriteNum == 1){
                         image = right1;
                     }

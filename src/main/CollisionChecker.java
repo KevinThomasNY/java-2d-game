@@ -22,7 +22,7 @@ public class CollisionChecker {
         int tileNum1, tileNum2;
 
         switch (entity.direction){
-            case "up":
+            case UP:
                 entityTopRow = (entityTopWorldY - entity.speed)/gp.tileSize;
                 tileNum1 = gp.tileM.mapTileNum[entityLeftCol][entityTopRow];
                 tileNum2 = gp.tileM.mapTileNum[entityRightCol][entityTopRow];
@@ -30,7 +30,7 @@ public class CollisionChecker {
                     entity.collisionOn = true;
                 }
                 break;
-            case "down":
+            case DOWN:
                 entityBottomRow = (entityBottomWorldY + entity.speed)/gp.tileSize;
                 tileNum1 = gp.tileM.mapTileNum[entityLeftCol][entityBottomRow];
                 tileNum2 = gp.tileM.mapTileNum[entityRightCol][entityBottomRow];
@@ -38,7 +38,7 @@ public class CollisionChecker {
                     entity.collisionOn = true;
                 }
                 break;
-            case "left":
+            case LEFT:
                 entityLeftCol = (entityLeftWorldX - entity.speed)/gp.tileSize;
                 tileNum1 = gp.tileM.mapTileNum[entityLeftCol][entityTopRow];
                 tileNum2 = gp.tileM.mapTileNum[entityLeftCol][entityBottomRow];
@@ -46,7 +46,7 @@ public class CollisionChecker {
                     entity.collisionOn = true;
                 }
                 break;
-            case "right":
+            case RIGHT:
                 entityRightCol = (entityRightWorldX + entity.speed)/gp.tileSize;
                 tileNum1 = gp.tileM.mapTileNum[entityRightCol][entityTopRow];
                 tileNum2 = gp.tileM.mapTileNum[entityRightCol][entityBottomRow];
@@ -70,7 +70,7 @@ public class CollisionChecker {
                 gp.obj[i].solidArea.y = gp.obj[i].worldY + gp.obj[i].solidArea.y;
 
                 switch (entity.direction){
-                    case "up":
+                    case UP:
                         entity.solidArea.y -= entity.speed;
                         if(entity.solidArea.intersects(gp.obj[i].solidArea)){
                             if(gp.obj[i].collision == true){
@@ -81,7 +81,7 @@ public class CollisionChecker {
                             }
                         }
                         break;
-                    case "down":
+                    case DOWN:
                         entity.solidArea.y += entity.speed;
                         if(entity.solidArea.intersects(gp.obj[i].solidArea)){
                             if(gp.obj[i].collision == true){
@@ -92,7 +92,7 @@ public class CollisionChecker {
                             }
                         }
                         break;
-                    case "left":
+                    case LEFT:
                         entity.solidArea.x -= entity.speed;
                         if(entity.solidArea.intersects(gp.obj[i].solidArea)){
                             if(gp.obj[i].collision == true){
@@ -103,7 +103,7 @@ public class CollisionChecker {
                             }
                         }
                         break;
-                    case "right":
+                    case RIGHT:
                         entity.solidArea.x += entity.speed;
                         if(entity.solidArea.intersects(gp.obj[i].solidArea)){
                             if(gp.obj[i].collision == true){
@@ -137,28 +137,28 @@ public class CollisionChecker {
                 target[i].solidArea.y = target[i].worldY + target[i].solidArea.y;
 
                 switch (entity.direction){
-                    case "up":
+                    case UP:
                         entity.solidArea.y -= entity.speed;
                         if(entity.solidArea.intersects(target[i].solidArea)){
                             entity.collisionOn = true;
                             index = i;
                         }
                         break;
-                    case "down":
+                    case DOWN:
                         entity.solidArea.y += entity.speed;
                         if(entity.solidArea.intersects(target[i].solidArea)){
                             entity.collisionOn = true;
                             index = i;
                         }
                         break;
-                    case "left":
+                    case LEFT:
                         entity.solidArea.x -= entity.speed;
                         if(entity.solidArea.intersects(target[i].solidArea)){
                             entity.collisionOn = true;
                             index = i;
                         }
                         break;
-                    case "right":
+                    case RIGHT:
                         entity.solidArea.x += entity.speed;
                         if(entity.solidArea.intersects(target[i].solidArea)){
                             entity.collisionOn = true;
@@ -184,25 +184,25 @@ public class CollisionChecker {
         gp.player.solidArea.y = gp.player.worldY + gp.player.solidArea.y;
 
         switch (entity.direction){
-            case "up":
+            case UP:
                 entity.solidArea.y -= entity.speed;
                 if(entity.solidArea.intersects(gp.player.solidArea)){
                     entity.collisionOn = true;
                 }
                 break;
-            case "down":
+            case DOWN:
                 entity.solidArea.y += entity.speed;
                 if(entity.solidArea.intersects(gp.player.solidArea)){
                     entity.collisionOn = true;
                 }
                 break;
-            case "left":
+            case LEFT:
                 entity.solidArea.x -= entity.speed;
                 if(entity.solidArea.intersects(gp.player.solidArea)){
                     entity.collisionOn = true;
                 }
                 break;
-            case "right":
+            case RIGHT:
                 entity.solidArea.x += entity.speed;
                 if(entity.solidArea.intersects(gp.player.solidArea)){
                     entity.collisionOn = true;

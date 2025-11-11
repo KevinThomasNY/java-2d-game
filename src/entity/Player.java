@@ -3,6 +3,7 @@ package entity;
 import main.GamePanel;
 import main.KeyHandler;
 import main.UtilityTool;
+import main.Direction;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -41,7 +42,7 @@ public class Player extends Entity{
         worldX = gp.tileSize * 23;
         worldY = gp.tileSize * 21;
         speed = 4;
-        direction = "down";
+        direction = Direction.DOWN;
     }
 
     public void getPlayerImage(){
@@ -58,16 +59,16 @@ public class Player extends Entity{
     public void update(){
         if(keyH.upPressed == true || keyH.downPressed == true || keyH.leftPressed == true || keyH.rightPressed == true){
             if(keyH.upPressed == true){
-                direction = "up";
+                direction = Direction.UP;
             }
             else if(keyH.downPressed == true){
-                direction = "down";
+                direction = Direction.DOWN;
             }
             else if(keyH.leftPressed == true){
-                direction = "left";
+                direction = Direction.LEFT;
             }
             else if(keyH.rightPressed == true){
-                direction = "right";
+                direction = Direction.RIGHT;
             }
             // Check Tile Collision
             collisionOn = false;
@@ -83,16 +84,16 @@ public class Player extends Entity{
             // If collision is false, player can move
             if(collisionOn == false){
                 switch(direction){
-                    case "up":
+                    case UP:
                         worldY -= speed;
                         break;
-                    case "down":
+                    case DOWN:
                         worldY += speed;
                         break;
-                    case "left":
+                    case LEFT:
                         worldX -= speed;
                         break;
-                    case "right":
+                    case RIGHT:
                         worldX += speed;
                         break;
                 }
@@ -139,7 +140,7 @@ public class Player extends Entity{
         BufferedImage image = null;
 
         switch(direction) {
-            case "up":
+            case UP:
                 if(spriteNum == 1){
                     image = up1;
                 }
@@ -147,7 +148,7 @@ public class Player extends Entity{
                     image = up2;
                 }
                 break;
-            case "down":
+            case DOWN:
                 if(spriteNum == 1){
                     image = down1;
                 }
@@ -155,7 +156,7 @@ public class Player extends Entity{
                     image = down2;
                 }
                 break;
-            case "left":
+            case LEFT:
                 if(spriteNum == 1){
                     image = left1;
                 }
@@ -163,7 +164,7 @@ public class Player extends Entity{
                     image = left2;
                 }
                 break;
-            case "right":
+            case RIGHT:
                 if(spriteNum == 1){
                     image = right1;
                 }

@@ -2,6 +2,7 @@ package entity;
 
 import main.GamePanel;
 import main.UtilityTool;
+import main.Direction;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -13,7 +14,7 @@ public class NPC_OldMan extends Entity{
     public NPC_OldMan(GamePanel gp){
         super(gp);
 
-        direction = "down";
+        direction = Direction.DOWN;
         speed = 1;
         getImage();
         setDialogue();
@@ -41,16 +42,16 @@ public class NPC_OldMan extends Entity{
             Random random = new Random();
             int i = random.nextInt(100)+1;
             if(i <= 25){
-                direction = "up";;
+                direction = Direction.UP;;
             }
             if(i > 25 && i <= 50){
-                direction = "down";
+                direction = Direction.DOWN;
             }
             if(i > 50 && i <= 75){
-                direction = "left";
+                direction = Direction.LEFT;
             }
             if(i > 75 && i <= 100){
-                direction = "right";
+                direction = Direction.RIGHT;
             }
             actionLockCounter = 0;
         }
