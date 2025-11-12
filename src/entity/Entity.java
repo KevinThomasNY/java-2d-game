@@ -40,6 +40,29 @@ public class Entity {
 
         direction = gp.player.direction.getOpposite();
     }
+    public void updateSpriteAnimation() {
+        spriteCounter++;
+        if(spriteCounter > 12){
+            spriteNum = (spriteNum == 1) ? 2 : 1;
+            spriteCounter = 0;
+        }
+    }
+
+    //Extract sprite selection logic
+    public BufferedImage getCurrentSprite() {
+        switch(direction) {
+            case UP:
+                return spriteNum == 1 ? up1 : up2;
+            case DOWN:
+                return spriteNum == 1 ? down1 : down2;
+            case LEFT:
+                return spriteNum == 1 ? left1 : left2;
+            case RIGHT:
+                return spriteNum == 1 ? right1 : right2;
+            default:
+                return down1;
+        }
+    }
     public void update(){
         setAction();
 
@@ -65,16 +88,7 @@ public class Entity {
                     break;
             }
         }
-        spriteCounter++;
-        if(spriteCounter > 12){
-            if(spriteNum == 1){
-                spriteNum = 2;
-            }
-            else if(spriteNum == 2){
-                spriteNum = 1;
-            }
-            spriteCounter = 0;
-        }
+        updateSpriteAnimation();
 
     }
     public void draw(Graphics2D g2){
@@ -83,40 +97,7 @@ public class Entity {
         int screenY = worldY - gp.player.worldY + gp.player.screenY;
         if (worldX + gp.tileSize > gp.player.worldX - gp.player.screenX && worldX - gp.tileSize < gp.player.worldX + gp.player.screenX && worldY + gp.tileSize > gp.player.worldY - gp.player.screenY && worldY - gp.tileSize < gp.player.worldY + gp.player.screenY) {
 
-            switch(direction) {
-                case UP:
-                    if(spriteNum == 1){
-                        image = up1;
-                    }
-                    if (spriteNum == 2) {
-                        image = up2;
-                    }
-                    break;
-                case DOWN:
-                    if(spriteNum == 1){
-                        image = down1;
-                    }
-                    if (spriteNum == 2) {
-                        image = down2;
-                    }
-                    break;
-                case LEFT:
-                    if(spriteNum == 1){
-                        image = left1;
-                    }
-                    if (spriteNum == 2) {
-                        image = left2;
-                    }
-                    break;
-                case RIGHT:
-                    if(spriteNum == 1){
-                        image = right1;
-                    }
-                    if (spriteNum == 2) {
-                        image = right2;
-                    }
-                    break;
-            }
+            image = getCurrentSprite();
             g2.drawImage(image, screenX, screenY, gp.tileSize, gp.tileSize, null);
         }
     }

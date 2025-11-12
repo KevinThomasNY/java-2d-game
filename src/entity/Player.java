@@ -98,16 +98,7 @@ public class Player extends Entity{
                         break;
                 }
             }
-            spriteCounter++;
-            if(spriteCounter > 12){
-                if(spriteNum == 1){
-                    spriteNum = 2;
-                }
-                else if(spriteNum == 2){
-                    spriteNum = 1;
-                }
-                spriteCounter = 0;
-            }
+            updateSpriteAnimation();
         } else {
             standCounter++;
             if(standCounter == 20){
@@ -137,42 +128,7 @@ public class Player extends Entity{
     }
 
     public void draw(Graphics2D g2){
-        BufferedImage image = null;
-
-        switch(direction) {
-            case UP:
-                if(spriteNum == 1){
-                    image = up1;
-                }
-                if (spriteNum == 2) {
-                    image = up2;
-                }
-                break;
-            case DOWN:
-                if(spriteNum == 1){
-                    image = down1;
-                }
-                if (spriteNum == 2) {
-                    image = down2;
-                }
-                break;
-            case LEFT:
-                if(spriteNum == 1){
-                    image = left1;
-                }
-                if (spriteNum == 2) {
-                    image = left2;
-                }
-                break;
-            case RIGHT:
-                if(spriteNum == 1){
-                    image = right1;
-                }
-                if (spriteNum == 2) {
-                    image = right2;
-                }
-                break;
-        }
+        BufferedImage image = getCurrentSprite();
         g2.drawImage(image, screenX, screenY, null);
     }
 }
