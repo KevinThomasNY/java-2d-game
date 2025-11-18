@@ -48,6 +48,24 @@ public class Entity {
         }
     }
 
+    public void moveInDirection(){
+        switch(direction){
+            case UP:
+                worldY -= speed;
+                break;
+            case DOWN:
+                worldY += speed;
+                break;
+            case LEFT:
+                worldX -= speed;
+                break;
+            case RIGHT:
+                worldX += speed;
+                break;
+
+        }
+    }
+
     //Extract sprite selection logic
     public BufferedImage getCurrentSprite() {
         switch(direction) {
@@ -73,20 +91,7 @@ public class Entity {
 
         // If collision is false, player can move
         if(collisionOn == false){
-            switch(direction){
-                case UP:
-                    worldY -= speed;
-                    break;
-                case DOWN:
-                    worldY += speed;
-                    break;
-                case LEFT:
-                    worldX -= speed;
-                    break;
-                case RIGHT:
-                    worldX += speed;
-                    break;
-            }
+            moveInDirection();
         }
         updateSpriteAnimation();
 

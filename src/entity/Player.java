@@ -83,20 +83,7 @@ public class Player extends Entity{
             interactNPC(npxIndex);
             // If collision is false, player can move
             if(collisionOn == false){
-                switch(direction){
-                    case UP:
-                        worldY -= speed;
-                        break;
-                    case DOWN:
-                        worldY += speed;
-                        break;
-                    case LEFT:
-                        worldX -= speed;
-                        break;
-                    case RIGHT:
-                        worldX += speed;
-                        break;
-                }
+                moveInDirection();
             }
             updateSpriteAnimation();
         } else {
