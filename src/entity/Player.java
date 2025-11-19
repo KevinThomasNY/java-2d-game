@@ -1,9 +1,6 @@
 package entity;
 
-import main.GamePanel;
-import main.KeyHandler;
-import main.UtilityTool;
-import main.Direction;
+import main.*;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -107,7 +104,7 @@ public class Player extends Entity{
     private void interactNPC(int i) {
         if(i != 999){
             if(gp.keyH.enteredPressed == true){
-                gp.gameState = gp.dialogueState;
+                gp.gameState = GameState.DIALOGUE;
                 gp.npc[i].speak();
             }
         }

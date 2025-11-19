@@ -23,7 +23,7 @@ public class KeyHandler implements KeyListener {
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
 
-        if(gp.gameState == gp.playState){
+        if(gp.gameState == GameState.PLAY){
             if(code == KeyEvent.VK_W) {
                 upPressed = true;
             }
@@ -37,7 +37,7 @@ public class KeyHandler implements KeyListener {
                 rightPressed = true;
             }
             if(code == KeyEvent.VK_P){
-                gp.gameState = gp.pauseState;
+                gp.gameState = GameState.PAUSE;
             }
             if(code == KeyEvent.VK_ENTER){
                 enteredPressed = true;
@@ -52,14 +52,14 @@ public class KeyHandler implements KeyListener {
             }
         }
 
-        else if(gp.gameState == gp.pauseState){
+        else if(gp.gameState == GameState.PAUSE){
             if(code == KeyEvent.VK_P){
-                gp.gameState = gp.playState;
+                gp.gameState = GameState.PLAY;
             }
         }
-        else if(gp.gameState == gp.dialogueState){
+        else if(gp.gameState == GameState.DIALOGUE){
             if(code == KeyEvent.VK_ENTER){
-                gp.gameState = gp.playState;
+                gp.gameState = GameState.PLAY;
             }
         }
     }

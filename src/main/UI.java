@@ -36,13 +36,13 @@ public class UI {
         g2.setFont(arial_40);
         g2.setColor(Color.white);
 
-        if(gp.gameState == gp.playState){
+        if(gp.gameState == GameState.PLAY){
 
         }
-        if(gp.gameState == gp.pauseState){
+        if(gp.gameState == GameState.PAUSE){
             drawPauseScreen();
         }
-        if(gp.gameState == gp.dialogueState){
+        if(gp.gameState == GameState.DIALOGUE){
             {
                 drawDialogueScreen();
             }

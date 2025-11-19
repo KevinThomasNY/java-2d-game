@@ -39,11 +39,7 @@ public class GamePanel extends JPanel implements Runnable {
     public SuperObject obj[] = new SuperObject[10];
     public Entity npc[] = new Entity[10];
 
-    public int gameState;
-    public final int playState = 1;
-    public final int pauseState = 2;
-    public final int dialogueState = 3;
-
+    public GameState gameState;
 
     public GamePanel(){
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
@@ -58,7 +54,7 @@ public class GamePanel extends JPanel implements Runnable {
         aSetter.setNPC();
 
         playMusic(0);
-        gameState = playState;
+        gameState = GameState.PLAY;
     }
 
     public void startGameThread(){
@@ -91,7 +87,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     public void update(){
-        if(gameState == playState){
+        if(gameState == GameState.PLAY){
             player.update();
             for(int i = 0; i < npc.length; i++){
                 if(npc[i] != null){
@@ -99,7 +95,7 @@ public class GamePanel extends JPanel implements Runnable {
                 }
             }
         }
-        if(gameState == pauseState){
+        if(gameState == GameState.PAUSE){
 
         }
     }
