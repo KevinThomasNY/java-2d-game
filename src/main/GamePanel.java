@@ -61,6 +61,7 @@ public class GamePanel extends JPanel implements Runnable {
         gameThread = new Thread(this);
         gameThread.start();
     }
+    
     @Override
     public void run() {
 
@@ -89,41 +90,67 @@ public class GamePanel extends JPanel implements Runnable {
     public void update(){
         if(gameState == GameState.PLAY){
             player.update();
-            for(int i = 0; i < npc.length; i++){
-                if(npc[i] != null){
-                    npc[i].update();
-                }
-            }
+            updateEntities(npc);
         }
         if(gameState == GameState.PAUSE){
 
         }
     }
+
+    private void updateEntities(Entity[] entities) {
+        for(int i = 0; i < entities.length; i++){
+            if(entities[i] != null){
+                entities[i].update();
+            }
+        }
+    }
+
     public void paintComponent(Graphics g){
 
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D)g;
 
-        long drawStart = 0;
-        if(keyH.checkDrawTime == true){
-            drawStart = System.nanoTime();
-        }
+        long drawStart = startDrawTimer();
 
+        drawGameElements(g2);
+        ui.draw(g2);
+
+        endDrawTimer(g2, drawStart);
+
+        g2.dispose();
+    }
+
+    private void drawGameElements(Graphics2D g2) {
         tileM.draw(g2);
+        drawObjects(g2);
+        drawEntities(g2);
+        player.draw(g2);
+    }
+
+    private void drawObjects(Graphics2D g2) {
         for(int i = 0; i < obj.length; i++){
             if(obj[i] != null){
                 obj[i].draw(g2, this);
             }
         }
-        // NPC
+    }
+
+    private void drawEntities(Graphics2D g2) {
         for(int i = 0; i < npc.length; i++){
             if(npc[i] != null){
                 npc[i].draw(g2);
             }
         }
-        player.draw(g2);
-        ui.draw(g2);
+    }
 
+    private long startDrawTimer() {
+        if(keyH.checkDrawTime == true){
+            return System.nanoTime();
+        }
+        return 0;
+    }
+
+    private void endDrawTimer(Graphics2D g2, long drawStart) {
         if(keyH.checkDrawTime == true){
             long drawEnd = System.nanoTime();
             long passed = drawEnd - drawStart;
@@ -132,8 +159,6 @@ public class GamePanel extends JPanel implements Runnable {
             g2.drawString("Draw Time: " + passed, 10, 400);
             System.out.println("Draw Time: "+ passed);
         }
-
-        g2.dispose();
     }
 
     public void playMusic(int i){
@@ -141,9 +166,11 @@ public class GamePanel extends JPanel implements Runnable {
         music.play();
         music.loop();
     }
+    
     public void stopMusic(){
         music.stop();
     }
+    
     public void playSE(int i){
         se.setFile(i);
         se.play();
