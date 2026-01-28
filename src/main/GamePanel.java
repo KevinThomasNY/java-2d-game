@@ -24,10 +24,13 @@ public class GamePanel extends JPanel implements Runnable {
     public final int maxWorldCol = 50;
     public final int maxWorldRow = 50;
 
+    public MapType currentMap = MapType.ISLAND;
+
     int FPS = 60;
 
     TileManager tileM = new TileManager(this);
     public KeyHandler keyH = new KeyHandler(this);
+    public EventHandler eHandler = new EventHandler(this);
     Sound music = new Sound();
     Sound se = new Sound();
 
@@ -91,6 +94,7 @@ public class GamePanel extends JPanel implements Runnable {
         if(gameState == GameState.PLAY){
             player.update();
             updateEntities(npc);
+            eHandler.checkEvent();
         }
         if(gameState == GameState.PAUSE){
 
