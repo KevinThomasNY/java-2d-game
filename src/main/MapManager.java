@@ -1,0 +1,97 @@
+package main;
+
+/**
+ * Manages map loading, generation, and transitions.
+ * Single responsibility: Handle all map-related operations.
+ */
+public class MapManager {
+
+    private final GamePanel gp;
+    private MazeGenerator currentMazeGenerator;
+
+    private int exitCol, exitRow;
+    private int keyCol, keyRow;
+    private int bootsCol, bootsRow;
+
+    public MapManager(GamePanel gp) {
+        this.gp = gp;
+    }
+
+    /**
+     * Loads the appropriate map based on MapType.
+     */
+    public void loadMap(MapType mapType) {
+        if (mapType.isMaze()) {
+            generateMaze(mapType);
+        } else {
+            loadStaticMap(mapType);
+        }
+    }
+
+    /**
+     * Generates a random maze for cave levels.
+     */
+    private void generateMaze(MapType mapType) {
+        currentMazeGenerator = new MazeGenerator(
+            mapType.getMazeWidth(),
+            mapType.getMazeHeight()
+        );
+
+        int[][] worldMap = currentMazeGenerator.generate(gp.maxWorldCol, gp.maxWorldRow);
+
+        gp.tileM.setMapTiles(worldMap);
+
+        exitCol = currentMazeGenerator.getExitCol();
+        exitRow = currentMazeGenerator.getExitRow();
+        keyCol = currentMazeGenerator.getKeyCol();
+        keyRow = currentMazeGenerator.getKeyRow();
+        bootsCol = currentMazeGenerator.getBootsCol();
+        bootsRow = currentMazeGenerator.getBootsRow();
+    }
+
+    /**
+     * Loads a static map from file (for Island).
+     */
+    private void loadStaticMap(MapType mapType) {
+        String mapPath = getMapPath(mapType);
+        gp.tileM.loadMap(mapPath);
+        currentMazeGenerator = null;
+    }
+
+    private String getMapPath(MapType mapType) {
+        return switch (mapType) {
+            case ISLAND -> "/maps/worldV2.txt";
+            default -> "/maps/worldV2.txt";
+        };
+    }
+
+    /**
+     * Gets the spawn position for the player on the current map.
+     */
+    public int getSpawnCol(MapType mapType) {
+        if (mapType.isMaze() && currentMazeGenerator != null) {
+            return currentMazeGenerator.getSpawnCol();
+        }
+        // Default island spawn
+        return 23;
+    }
+
+    public int getSpawnRow(MapType mapType) {
+        if (mapType.isMaze() && currentMazeGenerator != null) {
+            return currentMazeGenerator.getSpawnRow();
+        }
+        // Default island spawn
+        return 21;
+    }
+
+    public int getExitCol() { return exitCol; }
+    public int getExitRow() { return exitRow; }
+    public int getKeyCol() { return keyCol; }
+    public int getKeyRow() { return keyRow; }
+    public int getBootsCol() { return bootsCol; }
+    public int getBootsRow() { return bootsRow; }
+
+    public boolean hasExit() {
+        return currentMazeGenerator != null;
+    }
+}

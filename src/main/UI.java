@@ -37,14 +37,38 @@ public class UI {
         g2.setColor(Color.white);
 
         if(gp.gameState == GameState.PLAY){
-
+            drawMessage();
         }
         if(gp.gameState == GameState.PAUSE){
             drawPauseScreen();
         }
         if(gp.gameState == GameState.DIALOGUE){
-            {
-                drawDialogueScreen();
+            drawDialogueScreen();
+        }
+    }
+
+    /**
+     * Draws temporary messages
+     */
+    public void drawMessage() {
+        if(messageOn) {
+            g2.setFont(g2.getFont().deriveFont(30F));
+            
+            // Center the message horizontally
+            int x = getXForCenteredText(message);
+            int y = gp.tileSize * 5;
+            
+            // Optional: Add shadow for better visibility
+            g2.setColor(Color.black);
+            g2.drawString(message, x + 2, y + 2);
+            g2.setColor(Color.white);
+            g2.drawString(message, x, y);
+
+            messageCounter++;
+            
+            if(messageCounter > 120) {
+                messageCounter = 0;
+                messageOn = false;
             }
         }
     }

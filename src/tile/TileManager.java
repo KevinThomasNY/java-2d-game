@@ -26,6 +26,17 @@ public class TileManager {
         loadMap("/maps/worldV2.txt");
     }
 
+    /**
+     * Sets the map tiles directly from a 2D array (for generated mazes).
+     */
+    public void setMapTiles(int[][] tiles) {
+        for (int col = 0; col < gp.maxWorldCol && col < tiles.length; col++) {
+            for (int row = 0; row < gp.maxWorldRow && row < tiles[col].length; row++) {
+                mapTileNum[col][row] = tiles[col][row];
+            }
+        }
+    }
+
     public void getTileImage() {
             //Placeholder
             setup(0, "grass00", false);

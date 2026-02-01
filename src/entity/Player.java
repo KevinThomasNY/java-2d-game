@@ -15,6 +15,11 @@ public class Player extends Entity{
     public final int screenY;
     int standCounter;
 
+    public static final int DEFAULT_SPEED = 4;
+
+    public boolean hasKey = false;
+    private int lastLockedDoorIndex = -1;
+
     public Player(GamePanel gp, KeyHandler keyH){
         super(gp);
         this.keyH = keyH;
@@ -38,7 +43,7 @@ public class Player extends Entity{
 
         worldX = gp.tileSize * 23;
         worldY = gp.tileSize * 21;
-        speed = 4;
+        speed = DEFAULT_SPEED;
         direction = Direction.DOWN;
     }
 
@@ -97,7 +102,40 @@ public class Player extends Entity{
 
     public void pickUpObject(int i){
         if(i != 999){
+            String objectName = gp.obj[i].name;
 
+            switch(objectName){
+                case "Key":
+                    gp.playSE(1);
+                    hasKey = true;
+                    gp.obj[i] = null;
+                    gp.ui.showMessage("You got a key!");
+                    break;
+
+                case "Door":
+                    if(hasKey == true){
+                        gp.playSE(3);
+                        gp.obj[i] = null;
+                        gp.ui.showMessage("Door opened!");
+                    } else {
+                        if(lastLockedDoorIndex != i){
+                            gp.playSE(5);
+                            gp.ui.showMessage("You need a key to open this door!");
+                            lastLockedDoorIndex = i;
+                        }
+                    }
+                    break;
+
+                case "Boots":
+                    gp.playSE(2);
+                    speed = 5;
+                    gp.obj[i] = null;
+                    gp.ui.showMessage("GOOOOO!");
+                    break;
+            }
+        } else {
+            // No object collision - reset the door tracker
+            lastLockedDoorIndex = -1;
         }
     }
 

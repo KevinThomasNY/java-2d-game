@@ -1,47 +1,57 @@
 package main;
 
 import entity.NPC_OldMan;
+import object.OBJ_Boots;
 import object.OBJ_Cave;
+import object.OBJ_Door;
+import object.OBJ_Key;
 
 public class AssetSetter {
     GamePanel gp;
-    public AssetSetter(GamePanel gp){
+
+    public AssetSetter(GamePanel gp) {
         this.gp = gp;
     }
 
-    public void setObject(){
-
-        // Determine what objects to load based on the current map
-        switch(gp.currentMap) {
-
-            case ISLAND:
-                // Only draw the Cave Entrance if we are on the Island
-                gp.obj[0] = new OBJ_Cave(gp);
-                gp.obj[0].worldX = gp.tileSize * 10;
-                gp.obj[0].worldY = gp.tileSize * 10;
-                break;
-
-            case CAVE_01:
-                // Do NOT draw the cave entrance inside the cave.
-                // Leave this empty, or add a chest here later.
-                break;
+    public void setObject() {
+        switch (gp.currentMap) {
+            case ISLAND -> setIslandObjects();
+            case CAVE_01, CAVE_02, CAVE_03 -> setMazeObjects();
         }
     }
 
-    public void setNPC(){
+    private void setIslandObjects() {
+        gp.obj[0] = new OBJ_Cave(gp);
+        gp.obj[0].worldX = gp.tileSize * 10;
+        gp.obj[0].worldY = gp.tileSize * 10;
+    }
 
-        switch(gp.currentMap) {
+    private void setMazeObjects() {
+        if (gp.mapManager.hasExit()) {
+            gp.obj[0] = new OBJ_Key(gp);
+            gp.obj[0].worldX = gp.tileSize * gp.mapManager.getKeyCol();
+            gp.obj[0].worldY = gp.tileSize * gp.mapManager.getKeyRow();
+            
+            gp.obj[1] = new OBJ_Door(gp);
+            gp.obj[1].worldX = gp.tileSize * gp.mapManager.getExitCol();
+            gp.obj[1].worldY = gp.tileSize * gp.mapManager.getExitRow();
 
-            case ISLAND:
-                // Old Man is only on the Island
+            gp.obj[2] = new OBJ_Boots(gp);
+            gp.obj[2].worldX = gp.tileSize * gp.mapManager.getBootsCol();
+            gp.obj[2].worldY = gp.tileSize * gp.mapManager.getBootsRow();
+        }
+    }
+
+    public void setNPC() {
+        switch (gp.currentMap) {
+            case ISLAND -> {
                 gp.npc[0] = new NPC_OldMan(gp);
                 gp.npc[0].worldX = gp.tileSize * 21;
                 gp.npc[0].worldY = gp.tileSize * 21;
-                break;
-
-            case CAVE_01:
-                // No NPCs in the cave
-                break;
+            }
+            case CAVE_01, CAVE_02, CAVE_03 -> {
+                // No NPCs in caves
+            }
         }
     }
 }

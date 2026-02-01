@@ -1,5 +1,7 @@
 package main;
 
+import entity.Player;
+
 import java.awt.*;
 
 public class EventHandler {
@@ -24,74 +26,98 @@ public class EventHandler {
     }
 
     public void checkEvent() {
+        switch (gp.currentMap) {
+            case ISLAND -> checkIslandEvents();
+            case CAVE_01, CAVE_02, CAVE_03 -> checkMazeEvents();
+        }
+    }
 
-        // --- CHECK EVENTS BASED ON CURRENT MAP ---
+    private void checkIslandEvents() {
+        // Cave entrance at (10, 10)
+        if (hit(10, 10, "any")) {
+            transitionToMap(MapType.CAVE_01);
+        }
+    }
 
-        if (gp.currentMap == MapType.ISLAND) {
-            // Logic for the Main World (ISLAND)
-            // If player hits the Cave Entrance at (10, 10)
-            if (hit(10, 10, "any") == true) {
-                teleport(MapType.CAVE_01, "/maps/world01.txt", 10, 12);
+    private void checkMazeEvents() {
+        // Check if player reached the exit
+        if (gp.mapManager.hasExit()) {
+            int exitCol = gp.mapManager.getExitCol();
+            int exitRow = gp.mapManager.getExitRow();
+
+            if (hit(exitCol, exitRow, "any")) {
+                // Only teleport if player has key (door was opened)
+                if (gp.player.hasKey) {
+                    gp.player.hasKey = false;
+                    
+                    MapType nextMap = gp.currentMap.getNextMap();
+                    transitionToMap(nextMap);
+                }
             }
         }
-        else if (gp.currentMap == MapType.CAVE_01) {
-            // Logic for inside the Cave
+    }
+
+    /**
+     * Handles map transition logic.
+     */
+    private void transitionToMap(MapType targetMap) {
+        // Update current map
+        gp.currentMap = targetMap;
+
+        // Load the new map (static or generated)
+        gp.mapManager.loadMap(targetMap);
+
+        // Move player to spawn position
+        int spawnCol = gp.mapManager.getSpawnCol(targetMap);
+        int spawnRow = gp.mapManager.getSpawnRow(targetMap);
+        gp.player.worldX = gp.tileSize * spawnCol;
+        gp.player.worldY = gp.tileSize * spawnRow;
+
+        // Reset player speed
+        gp.player.speed = Player.DEFAULT_SPEED;
+
+        // Clear and reload assets
+        clearAssets();
+        gp.aSetter.setObject();
+        gp.aSetter.setNPC();
+
+        // Show level message (optional)
+        if (targetMap.isMaze()) {
+            System.out.println("Entering " + targetMap.name() + " - Level " + targetMap.getLevel());
+        } else if (targetMap == MapType.ISLAND) {
+            System.out.println("Congratulations! You completed all mazes!");
+        }
+    }
+
+    private void clearAssets() {
+        for (int i = 0; i < gp.obj.length; i++) {
+            gp.obj[i] = null;
+        }
+        for (int i = 0; i < gp.npc.length; i++) {
+            gp.npc[i] = null;
         }
     }
 
     public boolean hit(int col, int row, String reqDirection) {
         boolean hit = false;
 
-        // 1. Get player's current solid area world position
         gp.player.solidArea.x = gp.player.worldX + gp.player.solidArea.x;
         gp.player.solidArea.y = gp.player.worldY + gp.player.solidArea.y;
 
-        // 2. Get event rect's world position (based on the tile col/row passed in)
         eventRect.x = col * gp.tileSize + eventRect.x;
         eventRect.y = row * gp.tileSize + eventRect.y;
 
-        // 3. Check if player's solid area intersects with event rect
         if (gp.player.solidArea.intersects(eventRect)) {
-            if (gp.player.direction.name().equalsIgnoreCase(reqDirection) || reqDirection.contentEquals("any")) {
+            if (gp.player.direction.name().equalsIgnoreCase(reqDirection) || reqDirection.equalsIgnoreCase("any")) {
                 hit = true;
             }
         }
 
-        // 4. Reset world x/y data to defaults (CRITICAL cleanup step)
-        // If you don't do this, the collision box moves forever
         gp.player.solidArea.x = gp.player.solidAreaDefaultX;
         gp.player.solidArea.y = gp.player.solidAreaDefaultY;
         eventRect.x = eventRectDefaultX;
         eventRect.y = eventRectDefaultY;
 
         return hit;
-    }
-
-    public void teleport(MapType targetMap, String mapPath, int col, int row) {
-
-        // 1. UPDATE STATE: Switch the map Enum
-        gp.currentMap = targetMap;
-
-        // 2. LOAD MAP: Load the new tile text file
-        gp.tileM.loadMap(mapPath);
-
-        // 3. MOVE PLAYER: Teleport player to new coordinates
-        gp.player.worldX = gp.tileSize * col;
-        gp.player.worldY = gp.tileSize * row;
-
-        // 4. CLEAR OLD ASSETS (Crucial Fix)
-        // We must remove the Old Man and Cave Entrance from the array
-        // otherwise they will appear in the new map.
-        for(int i = 0; i < gp.obj.length; i++) {
-            gp.obj[i] = null;
-        }
-        for(int i = 0; i < gp.npc.length; i++) {
-            gp.npc[i] = null;
-        }
-
-        // 5. LOAD NEW ASSETS
-        // AssetSetter will check 'gp.currentMap' and load the correct items
-        gp.aSetter.setObject();
-        gp.aSetter.setNPC();
     }
 }
