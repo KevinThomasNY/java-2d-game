@@ -13,6 +13,8 @@ Simple 2D adventure/maze game built in Java.
 
 ## What I Added
 - 3 different maze levels, each one more challenging.
+- To pass a level, the player must get the key first.
+- If the player gets the boots, the player's speed increases.
 
 ## Requirements
 - Java 21.
