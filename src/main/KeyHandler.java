@@ -23,6 +23,11 @@ public class KeyHandler implements KeyListener {
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
 
+        // Works in every state once the game (and its music) has started
+        if(code == KeyEvent.VK_M && gp.gameState != null){
+            gp.toggleMusic();
+        }
+
         if(gp.gameState == GameState.PLAY){
             if(code == KeyEvent.VK_W) {
                 upPressed = true;

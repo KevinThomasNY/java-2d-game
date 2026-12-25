@@ -45,6 +45,7 @@ public class GamePanel extends JPanel implements Runnable {
     public Entity npc[] = new Entity[10];
 
     public GameState gameState;
+    private boolean musicOn = true;
 
     public GamePanel(){
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
@@ -176,6 +177,17 @@ public class GamePanel extends JPanel implements Runnable {
     
     public void stopMusic(){
         music.stop();
+    }
+
+    public void toggleMusic(){
+        musicOn = !musicOn;
+        if(musicOn){
+            music.loop(); // carries on from where it stopped
+            ui.showMessage("Music on");
+        } else {
+            stopMusic();
+            ui.showMessage("Music off");
+        }
     }
     
     public void playSE(int i){

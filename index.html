@@ -15,7 +15,7 @@
   </style>
 </head>
 <body>
-  WASD move, Enter talk, P pause
+  WASD move, Enter talk, P pause, M music
   <button id="play">Play</button>
   <div id="game"></div>
   <script>
@@ -38,8 +38,16 @@
           playing[i].connect(audio.destination);
           playing[i].start();
         }
-        if (action === "loop") playing[i].loop = true;
-        if (action === "stop") playing[i].stop();
+        // Like a Java Clip: "stop" keeps its place and "loop" carries on from there
+        if (action === "loop") {
+          playing[i].loop = true;
+          playing[i].playbackRate.value = 1;
+          playing[i].connect(audio.destination);
+        }
+        if (action === "stop") {
+          playing[i].playbackRate.value = 0;
+          playing[i].disconnect();
+        }
       }
 
       await cheerpjInit({ version: 21, javaProperties: ["web=true"], natives: { Java_main_Sound_webSound } });
