@@ -7,6 +7,7 @@ import tile.TileManager;
 
 import javax.swing.JPanel;
 import java.awt.*;
+import java.util.concurrent.locks.LockSupport;
 
 public class GamePanel extends JPanel implements Runnable {
 
@@ -87,7 +88,8 @@ public class GamePanel extends JPanel implements Runnable {
                 repaint();
                 delta--;
             }
-
+            // Short pause so the browser version doesn't freeze
+            LockSupport.parkNanos(1_000_000);
         }
     }
 

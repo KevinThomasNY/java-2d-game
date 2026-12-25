@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>2D Maze Game</title>
+  <!-- Draw at normal resolution: Retina drops the game to ~18 fps -->
+  <script>Object.defineProperty(window, "devicePixelRatio", { get: () => 1 });</script>
+  <script src="https://cjrtnc.leaningtech.com/5.1/loader.js"></script>
+  <style>
+    body { background: #14171c; color: #e8e8e8; font-family: sans-serif; text-align: center; }
+    #game { width: 800px; height: 680px; margin: 16px auto; background: #000; }
+    #game canvas { image-rendering: pixelated; }
+    #play { position: absolute; top: 330px; left: 50%; transform: translateX(-50%); padding: 14px 40px;
+            font-size: 20px; color: #fff; background: #2e7d32; border: 0; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  WASD move, Enter talk, P pause
+  <button id="play">Play</button>
+  <div id="game"></div>
+  <script>
+    // Same order as soundURL in Sound.java
+    const files = ["BlueBoyAdventure", "coin", "powerup", "unlock", "fanfare", "chipwall"];
+    const playing = [];
+
+    // Browsers only allow sound after a click
+    document.getElementById("play").onclick = async (event) => {
+      event.target.remove();
+      const audio = new AudioContext();
+      const sounds = await Promise.all(files.map(async (name) =>
+        audio.decodeAudioData(await (await fetch(`res/sound/${name}.wav`)).arrayBuffer())));
+
+      // Called by Sound.java
+      async function Java_main_Sound_webSound(lib, action, i) {
+        if (action === "play") {
+          playing[i] = audio.createBufferSource();
+          playing[i].buffer = sounds[i];
+          playing[i].connect(audio.destination);
+          playing[i].start();
+        }
+        if (action === "loop") playing[i].loop = true;
+        if (action === "stop") playing[i].stop();
+      }
+
+      await cheerpjInit({ version: 21, javaProperties: ["web=true"], natives: { Java_main_Sound_webSound } });
+      cheerpjCreateDisplay(-1, -1, document.getElementById("game"));
+      await cheerpjRunJar("/app/out/game.jar");
+      location.reload(); // Game closed: stops the music
+    };
+  </script>
+</body>
+</html>
