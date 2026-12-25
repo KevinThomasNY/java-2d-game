@@ -3,8 +3,10 @@ package object;
 import main.GamePanel;
 import main.UtilityTool;
 
+import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 
 public class SuperObject {
     public BufferedImage image;
@@ -16,12 +18,26 @@ public class SuperObject {
     public int solidAreaDefaultY = 0;
     UtilityTool uTool = new UtilityTool();
 
+    /**
+     * Loads the image and sizes the object to cover the given number of tiles.
+     */
+    void setup(GamePanel gp, String imagePath, int cols, int rows){
+        int width = gp.tileSize * cols;
+        int height = gp.tileSize * rows;
+        try {
+            image = ImageIO.read(getClass().getResourceAsStream(imagePath));
+            image = uTool.scaleImage(image, width, height);
+        } catch (IOException e){
+            e.printStackTrace();
+        }
+        solidArea = new Rectangle(0, 0, width, height);
+    }
 
     public void draw(Graphics2D g2, GamePanel gp){
         int screenX = worldX - gp.player.worldX + gp.player.screenX;
         int screenY = worldY - gp.player.worldY + gp.player.screenY;
-        if (worldX + gp.tileSize > gp.player.worldX - gp.player.screenX && worldX - gp.tileSize < gp.player.worldX + gp.player.screenX && worldY + gp.tileSize > gp.player.worldY - gp.player.screenY && worldY - gp.tileSize < gp.player.worldY + gp.player.screenY) {
-            g2.drawImage(image, screenX, screenY, gp.tileSize, gp.tileSize, null);
+        if (worldX + image.getWidth() > gp.player.worldX - gp.player.screenX && worldX - gp.tileSize < gp.player.worldX + gp.player.screenX && worldY + image.getHeight() > gp.player.worldY - gp.player.screenY && worldY - gp.tileSize < gp.player.worldY + gp.player.screenY) {
+            g2.drawImage(image, screenX, screenY, null);
         }
     }
 }

@@ -1,12 +1,26 @@
 package main;
 
 import entity.NPC_OldMan;
+import object.OBJ_Barrel;
+import object.OBJ_Boat;
 import object.OBJ_Boots;
 import object.OBJ_Cave;
 import object.OBJ_Door;
+import object.OBJ_FishRack;
 import object.OBJ_Key;
+import object.SuperObject;
 
 public class AssetSetter {
+    // Rowboat moored beside the dock
+    private static final int BOAT_COL = 29;
+    private static final int BOAT_ROW = 42;
+
+    // Fishing corner on the south west shore
+    private static final int BARREL_COL = 20;
+    private static final int BARREL_ROW = 42;
+    private static final int FISH_RACK_COL = 21;
+    private static final int FISH_RACK_ROW = 42;
+
     GamePanel gp;
 
     public AssetSetter(GamePanel gp) {
@@ -24,6 +38,16 @@ public class AssetSetter {
         gp.obj[0] = new OBJ_Cave(gp);
         gp.obj[0].worldX = gp.tileSize * 10;
         gp.obj[0].worldY = gp.tileSize * 10;
+
+        placeObject(1, new OBJ_Boat(gp), BOAT_COL, BOAT_ROW);
+        placeObject(2, new OBJ_Barrel(gp), BARREL_COL, BARREL_ROW);
+        placeObject(3, new OBJ_FishRack(gp), FISH_RACK_COL, FISH_RACK_ROW);
+    }
+
+    private void placeObject(int index, SuperObject object, int col, int row) {
+        object.worldX = gp.tileSize * col;
+        object.worldY = gp.tileSize * row;
+        gp.obj[index] = object;
     }
 
     private void setMazeObjects() {

@@ -82,6 +82,12 @@ public class TileManager {
             setup(39, "earth", false);
             setup(40, "wall", true);
             setup(41, "tree", true);
+            setup(42, "dock00", false);
+            setup(43, "dock01", false);
+            setup(44, "dock02", false);
+            setup(45, "dock03", false);
+            setup(46, "water14", true);
+            setup(47, "water15", true);
 
     }
 
