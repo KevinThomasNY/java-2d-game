@@ -133,6 +133,7 @@ public class GamePanel extends JPanel implements Runnable {
         drawObjects(g2, false);
         drawEntities(g2);
         player.draw(g2);
+        tileM.drawWaterOver(g2, player);
         drawObjects(g2, true); // tall objects the player is standing behind
     }
 
@@ -148,6 +149,7 @@ public class GamePanel extends JPanel implements Runnable {
         for(int i = 0; i < npc.length; i++){
             if(npc[i] != null){
                 npc[i].draw(g2);
+                tileM.drawWaterOver(g2, npc[i]);
             }
         }
     }

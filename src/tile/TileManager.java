@@ -1,5 +1,6 @@
 package tile;
 
+import entity.Entity;
 import main.GamePanel;
 import main.UtilityTool;
 
@@ -19,7 +20,7 @@ public class TileManager {
     public TileManager(GamePanel gp) {
         this.gp = gp;
 
-        tile = new Tile[50];
+        tile = new Tile[60];
         mapTileNum = new int[gp.maxWorldCol][gp.maxWorldRow];
 
         getTileImage();
@@ -89,6 +90,21 @@ public class TileManager {
             setup(46, "water14", true);
             setup(47, "water15", true);
 
+            // Pond: same images as the sea, but you can swim in it
+            setupSwimmable(48, "water02");
+            setupSwimmable(49, "water03");
+            setupSwimmable(50, "water04");
+            setupSwimmable(51, "water05");
+            setupSwimmable(52, "water00");
+            setupSwimmable(53, "water06");
+            setupSwimmable(54, "water07");
+            setupSwimmable(55, "water08");
+            setupSwimmable(56, "water09");
+    }
+
+    private void setupSwimmable(int index, String imageName) {
+        setup(index, imageName, false);
+        tile[index].waterOverlay = new UtilityTool().createWaterOverlay(tile[index].image);
     }
 
     public void setup(int index, String imageName, boolean collision) {
@@ -130,6 +146,29 @@ public class TileManager {
         } catch (Exception e) {
 
         }
+    }
+
+    /**
+     * Draws see-through water over the lower half of an entity that is swimming.
+     */
+    public void drawWaterOver(Graphics2D g2, Entity entity) {
+        int waterLine = entity.worldY + gp.tileSize / 2;
+        int right = entity.worldX + gp.tileSize - 1;
+        int bottom = entity.worldY + gp.tileSize - 1;
+        int offsetX = gp.player.screenX - gp.player.worldX;
+        int offsetY = gp.player.screenY - gp.player.worldY;
+
+        Shape oldClip = g2.getClip();
+        g2.clipRect(entity.worldX + offsetX, waterLine + offsetY, gp.tileSize, gp.tileSize / 2);
+        for (int col = entity.worldX / gp.tileSize; col <= right / gp.tileSize; col++) {
+            for (int row = waterLine / gp.tileSize; row <= bottom / gp.tileSize; row++) {
+                BufferedImage water = tile[mapTileNum[col][row]].waterOverlay;
+                if (water != null) {
+                    g2.drawImage(water, col * gp.tileSize + offsetX, row * gp.tileSize + offsetY, null);
+                }
+            }
+        }
+        g2.setClip(oldClip);
     }
 
     public void draw(Graphics2D g2) {
