@@ -130,14 +130,15 @@ public class GamePanel extends JPanel implements Runnable {
 
     private void drawGameElements(Graphics2D g2) {
         tileM.draw(g2);
-        drawObjects(g2);
+        drawObjects(g2, false);
         drawEntities(g2);
         player.draw(g2);
+        drawObjects(g2, true); // tall objects the player is standing behind
     }
 
-    private void drawObjects(Graphics2D g2) {
+    private void drawObjects(Graphics2D g2, boolean inFrontOfPlayer) {
         for(int i = 0; i < obj.length; i++){
-            if(obj[i] != null){
+            if(obj[i] != null && obj[i].isInFrontOfPlayer(this) == inFrontOfPlayer){
                 obj[i].draw(g2, this);
             }
         }

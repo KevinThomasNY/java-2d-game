@@ -33,6 +33,20 @@ public class SuperObject {
         solidArea = new Rectangle(0, 0, width, height);
     }
 
+    /**
+     * Makes the top of a tall object not solid, so the player can walk behind it.
+     */
+    void openTop(int height){
+        solidArea.y = height;
+        solidArea.height -= height;
+        solidAreaDefaultY = height;
+    }
+
+    public boolean isInFrontOfPlayer(GamePanel gp){
+        int playerBottom = gp.player.worldY + gp.tileSize;
+        return solidAreaDefaultY > 0 && playerBottom <= worldY + solidAreaDefaultY;
+    }
+
     public void draw(Graphics2D g2, GamePanel gp){
         int screenX = worldX - gp.player.worldX + gp.player.screenX;
         int screenY = worldY - gp.player.worldY + gp.player.screenY;
