@@ -5,8 +5,10 @@ import object.OBJ_Barrel;
 import object.OBJ_Boat;
 import object.OBJ_Boots;
 import object.OBJ_Cave;
+import object.OBJ_DogHouse;
 import object.OBJ_Door;
 import object.OBJ_FishRack;
+import object.OBJ_Hut;
 import object.OBJ_Key;
 import object.OBJ_Well;
 import object.SuperObject;
@@ -25,6 +27,12 @@ public class AssetSetter {
     // Wishing well in the north east square
     private static final int WELL_COL = 37;
     private static final int WELL_ROW = 8;
+
+    // Old wizard's home, kept below the path to the cave
+    private static final int HUT_COL = 11;
+    private static final int HUT_ROW = 31;
+    private static final int DOG_HOUSE_COL = 9;
+    private static final int DOG_HOUSE_ROW = 33;
 
     GamePanel gp;
 
@@ -48,6 +56,8 @@ public class AssetSetter {
         placeObject(2, new OBJ_Barrel(gp), BARREL_COL, BARREL_ROW);
         placeObject(3, new OBJ_FishRack(gp), FISH_RACK_COL, FISH_RACK_ROW);
         placeObject(4, new OBJ_Well(gp), WELL_COL, WELL_ROW);
+        placeObject(5, new OBJ_Hut(gp), HUT_COL, HUT_ROW);
+        placeObject(6, new OBJ_DogHouse(gp), DOG_HOUSE_COL, DOG_HOUSE_ROW);
     }
 
     private void placeObject(int index, SuperObject object, int col, int row) {
