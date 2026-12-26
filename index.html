@@ -2,22 +2,50 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>2D Maze Game</title>
+  <title>Finding Biscuit</title>
+  <link rel="icon" href="res/npc/dog_down_1.png">
+  <link rel="stylesheet" href="style.css">
   <!-- Draw at normal resolution: Retina drops the game to ~18 fps -->
   <script>Object.defineProperty(window, "devicePixelRatio", { get: () => 1 });</script>
   <script src="https://cjrtnc.leaningtech.com/5.1/loader.js"></script>
-  <style>
-    body { background: #14171c; color: #e8e8e8; font-family: sans-serif; text-align: center; }
-    #game { width: 800px; height: 680px; margin: 16px auto; background: #000; }
-    #game canvas { image-rendering: pixelated; }
-    #play { position: absolute; top: 330px; left: 50%; transform: translateX(-50%); padding: 14px 40px;
-            font-size: 20px; color: #fff; background: #2e7d32; border: 0; border-radius: 8px; cursor: pointer; }
-  </style>
 </head>
-<body>
-  WASD or arrows move, Left click or Space sword, Enter talk and look, P pause, M music
-  <button id="play">Play</button>
+<body class="poster">
+  <main id="poster">
+    <h1>Finding Biscuit</h1>
+    <div class="board">
+      <div class="paper">
+        <img src="res/web/lost-dog.png" width="270" alt="Lost dog">
+        <img class="photo" src="res/npc/dog_down_1.png" width="156" alt="Biscuit, a small white and brown dog">
+        <h2>Biscuit</h2>
+        <p>Brown ears, blue collar. Hates the dark.<br>He ran into the cave by the shore<br>and has not come back.</p>
+        <em>Please help me find him. &ndash; the old wizard</em>
+      </div>
+    </div>
+    <img class="wizard" src="res/npc/oldman_down_1.png" alt="">
+    <button id="play" class="window">Play</button>
+  </main>
+
+  <div id="loading">
+    <div class="world"><div class="sea"></div><div class="island"></div></div>
+    <div class="boat"></div>
+    <p class="window">Rowing to the island...</p>
+  </div>
   <div id="game"></div>
+
+  <div id="keys" class="window">
+    <span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows: walk</span>
+    <span><kbd>Space</kbd> or click: sword</span>
+    <span><kbd>Enter</kbd> talk and look</span>
+    <span><kbd>P</kbd> pause</span>
+    <span><kbd>M</kbd> music</span>
+  </div>
+  <footer id="credits">
+    Credits: codebase based on the
+    <a href="https://www.youtube.com/playlist?list=PL_QPQmz5C6WUF-pOQDsbsKbaBZqXj4qSq" target="_blank" rel="noopener">YouTube tutorial series by RyiSnow</a>
+    &middot;
+    <a href="https://drive.google.com/drive/folders/1OBRM8M3qCNAfJDCaldg62yFMiyFaKgYx" target="_blank" rel="noopener">Original assets</a>
+  </footer>
+
   <script>
     // Same order as soundURL in Sound.java
     const files = ["BlueBoyAdventure", "coin", "powerup", "unlock", "fanfare", "chipwall", "swing", "hit", "hurt",
@@ -30,17 +58,23 @@
     addEventListener("keydown", (event) => {
       const isShortcut = event.metaKey || event.ctrlKey;
       if (!isShortcut && /^(Space|Arrow|Key)/.test(event.code)) event.preventDefault();
+      if (document.body.className === "arriving") event.stopPropagation(); // the game is still hidden
     }, { capture: true });
 
     // Browsers only allow sound after a click
-    document.getElementById("play").onclick = async (event) => {
-      event.target.remove();
+    document.getElementById("play").onclick = async () => {
+      const screen = document.body;
+      screen.className = "loading";
+      screen.style.setProperty("--game-top", `${document.getElementById("game").getBoundingClientRect().top}px`);
+      document.querySelector(".world").onanimationend = () => { screen.className = "playing"; };
       const audio = new AudioContext();
       const sounds = await Promise.all(files.map(async (name) =>
         audio.decodeAudioData(await (await fetch(`res/sound/${name}.wav`)).arrayBuffer())));
 
       // Called by Sound.java
       async function Java_main_Sound_webSound(lib, action, i) {
+        // The music starts once the game is ready: time to reach the island
+        if (screen.className === "loading") screen.className = "arriving";
         if (action === "play") {
           playing[i] = audio.createBufferSource();
           playing[i].buffer = sounds[i];
