@@ -12,6 +12,10 @@ public class MapManager {
     private static final int ISLAND_SPAWN_COL = 28;
     private static final int ISLAND_SPAWN_ROW = 42;
 
+    // In front of the door he came through
+    private static final int LAST_CAVE_SPAWN_COL = 20;
+    private static final int LAST_CAVE_SPAWN_ROW = 17;
+
     private final GamePanel gp;
     private MazeGenerator currentMazeGenerator;
 
@@ -59,7 +63,7 @@ public class MapManager {
     }
 
     /**
-     * Loads a static map from file (for Island).
+     * Loads a static map from file (for Island and the last cave).
      */
     private void loadStaticMap(MapType mapType) {
         String mapPath = getMapPath(mapType);
@@ -70,6 +74,7 @@ public class MapManager {
     private String getMapPath(MapType mapType) {
         return switch (mapType) {
             case ISLAND -> "/maps/worldV2.txt";
+            case LAST_CAVE -> "/maps/lastcave.txt";
             default -> "/maps/worldV2.txt";
         };
     }
@@ -81,14 +86,14 @@ public class MapManager {
         if (mapType.isMaze() && currentMazeGenerator != null) {
             return currentMazeGenerator.getSpawnCol();
         }
-        return ISLAND_SPAWN_COL;
+        return mapType.isLastCave() ? LAST_CAVE_SPAWN_COL : ISLAND_SPAWN_COL;
     }
 
     public int getSpawnRow(MapType mapType) {
         if (mapType.isMaze() && currentMazeGenerator != null) {
             return currentMazeGenerator.getSpawnRow();
         }
-        return ISLAND_SPAWN_ROW;
+        return mapType.isLastCave() ? LAST_CAVE_SPAWN_ROW : ISLAND_SPAWN_ROW;
     }
 
     public int getExitCol() { return exitCol; }

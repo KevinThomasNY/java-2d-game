@@ -11,6 +11,11 @@ public class EventHandler {
         "Everything goes dark...\nThe barking is right behind\nthe wall. Get up!"
     };
 
+    // The dock in the last cave, with the boat on its right side
+    private static final int CAVE_DOCK_COL = 25;
+    private static final int CAVE_DOCK_TOP_ROW = 23;
+    private static final int CAVE_DOCK_BOTTOM_ROW = 24;
+
     GamePanel gp;
     Rectangle eventRect;
     int eventRectDefaultX, eventRectDefaultY;
@@ -34,13 +39,16 @@ public class EventHandler {
         switch (gp.currentMap) {
             case ISLAND -> checkIslandEvents();
             case CAVE_01, CAVE_02, CAVE_03 -> checkMazeEvents();
+            case LAST_CAVE -> checkLastCaveEvents();
         }
     }
 
     private void checkIslandEvents() {
         // Cave entrance at (10, 10)
         if (hit(10, 10, "any")) {
-            if (gp.storyStage.hasSword()) {
+            if (gp.storyStage == StoryStage.DOG_FOUND) {
+                gp.ui.showMessage("The cave is quiet now.");
+            } else if (gp.storyStage.hasSword()) {
                 transitionToMap(MapType.CAVE_01);
             } else {
                 gp.ui.showMessage("It's too dangerous without a sword!");
@@ -64,9 +72,32 @@ public class EventHandler {
                 if (gp.player.hasKey) {
                     MapType nextMap = gp.currentMap.getNextMap();
                     transitionToMap(nextMap);
+                    if (nextMap.isLastCave()) {
+                        gp.player.direction = Direction.DOWN;
+                        gp.ui.showMessage("Woof!");
+                    }
                 }
             }
         }
+    }
+
+    private void checkLastCaveEvents() {
+        if (hit(CAVE_DOCK_COL, CAVE_DOCK_TOP_ROW, "right") || hit(CAVE_DOCK_COL, CAVE_DOCK_BOTTOM_ROW, "right")) {
+            if (gp.storyStage == StoryStage.DOG_FOUND) {
+                rowHome();
+            } else {
+                gp.ui.showMessage("I can't leave without Biscuit!");
+            }
+        }
+    }
+
+    private void rowHome() {
+        gp.ui.messageOn = false;
+        gp.ui.showDialogue("You row home. Biscuit watches\nthe waves the whole way.");
+        gp.gameState = GameState.ROWING;
+
+        gp.player.direction = Direction.UP;
+        transitionToMap(gp.currentMap.getNextMap());
     }
 
     /**

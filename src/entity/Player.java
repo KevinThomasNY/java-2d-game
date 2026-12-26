@@ -184,6 +184,14 @@ public class Player extends Entity{
                     gp.ui.showMessage("GOOOOO!");
                     break;
 
+                case "Chest":
+                    if(gp.storyStage == StoryStage.HAS_SWORD){
+                        gp.playSE(3);
+                        gp.storyStage = StoryStage.BONE_FOUND;
+                        gp.ui.showDialogue("Just a dusty old bone... So this\nis Biscuit's treasure!");
+                    }
+                    break;
+
                 case "Sword":
                     gp.playSE(2);
                     gp.storyStage = StoryStage.HAS_SWORD;

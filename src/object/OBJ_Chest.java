@@ -2,20 +2,32 @@ package object;
 
 import main.GamePanel;
 
-import javax.imageio.ImageIO;
-import java.io.IOException;
+import java.awt.*;
+import java.awt.image.BufferedImage;
 
 public class OBJ_Chest extends SuperObject{
-    GamePanel gp;
-    public OBJ_Chest(GamePanel gp){
+    private final BufferedImage closed, withBone, empty;
 
-        this.gp = gp;
+    public OBJ_Chest(GamePanel gp){
         name = "Chest";
-        try {
-            image = ImageIO.read((getClass().getResourceAsStream("/objects/chest.png")));
-            uTool.scaleImage(image, gp.tileSize, gp.tileSize);
-        } catch (IOException e){
-            e.printStackTrace();
-        }
+        withBone = load(gp, "/objects/chest_bone.png");
+        empty = load(gp, "/objects/chest_open.png");
+        closed = load(gp, "/objects/chest.png");
+        collision = true;
+    }
+
+    private BufferedImage load(GamePanel gp, String imagePath){
+        setup(gp, imagePath, 1, 1);
+        return image;
+    }
+
+    @Override
+    public void draw(Graphics2D g2, GamePanel gp){
+        image = switch(gp.storyStage){
+            case BONE_FOUND -> withBone;
+            case DOG_FOUND -> empty;
+            default -> closed;
+        };
+        super.draw(g2, gp);
     }
 }

@@ -67,7 +67,7 @@ public class KeyHandler implements KeyListener {
                 gp.gameState = GameState.PLAY;
             }
         }
-        else if(gp.gameState == GameState.DIALOGUE || gp.gameState == GameState.KNOCKED_OUT){
+        else if(gp.ui.hasDialogue()){
             if(code == KeyEvent.VK_ENTER){
                 gp.ui.nextDialogue();
             }

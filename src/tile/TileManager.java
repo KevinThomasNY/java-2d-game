@@ -20,7 +20,7 @@ public class TileManager {
     public TileManager(GamePanel gp) {
         this.gp = gp;
 
-        tile = new Tile[60];
+        tile = new Tile[80];
         mapTileNum = new int[gp.maxWorldCol][gp.maxWorldRow];
 
         getTileImage();
@@ -100,6 +100,18 @@ public class TileManager {
             setupSwimmable(54, "water07");
             setupSwimmable(55, "water08");
             setupSwimmable(56, "water09");
+
+            // Last cave
+            setup(57, "torch", true);
+            setup(58, "earth01", false);
+            setup(59, "cavedock", false);
+            setup(60, "cavewater02", true);
+            setup(61, "cavewater03", true);
+            setup(62, "cavewater04", true);
+            setup(63, "cavewater05", true);
+            setup(64, "cavewater06", true);
+            setup(65, "cavewater12", true);
+            setup(66, "cavewater13", true);
     }
 
     private void setupSwimmable(int index, String imageName) {

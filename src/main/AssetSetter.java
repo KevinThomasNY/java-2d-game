@@ -1,13 +1,17 @@
 package main;
 
+import entity.Entity;
 import entity.MON_Zombie;
+import entity.NPC_Dog;
 import entity.NPC_OldMan;
 import object.OBJ_Barrel;
 import object.OBJ_Boat;
 import object.OBJ_Boots;
 import object.OBJ_Cave;
+import object.OBJ_Chest;
 import object.OBJ_DogHouse;
 import object.OBJ_Door;
+import object.OBJ_Exit;
 import object.OBJ_FishRack;
 import object.OBJ_Hut;
 import object.OBJ_Key;
@@ -44,6 +48,20 @@ public class AssetSetter {
     private static final int WIZARD_COL = 23;
     private static final int WIZARD_ROW = 20;
 
+    // Behind the player, when they come home by boat
+    private static final int DOG_HOME_COL = 28;
+    private static final int DOG_HOME_ROW = 43;
+
+    // Last cave: the way in, Biscuit's treasure and the boat home
+    private static final int CAVE_DOOR_COL = 20;
+    private static final int CAVE_DOOR_ROW = 16;
+    public static final int CHEST_COL = 29;
+    private static final int CHEST_ROW = 18;
+    private static final int DOG_COL = 27;
+    private static final int DOG_ROW = 19;
+    private static final int CAVE_BOAT_COL = 26;
+    private static final int CAVE_BOAT_ROW = 23;
+
     GamePanel gp;
 
     public AssetSetter(GamePanel gp) {
@@ -54,6 +72,7 @@ public class AssetSetter {
         switch (gp.currentMap) {
             case ISLAND -> setIslandObjects();
             case CAVE_01, CAVE_02, CAVE_03 -> setMazeObjects();
+            case LAST_CAVE -> setLastCaveObjects();
         }
     }
 
@@ -96,23 +115,37 @@ public class AssetSetter {
         }
     }
 
+    private void setLastCaveObjects() {
+        placeObject(0, new OBJ_Exit(gp), CAVE_DOOR_COL, CAVE_DOOR_ROW);
+        placeObject(1, new OBJ_Chest(gp), CHEST_COL, CHEST_ROW);
+        placeObject(2, new OBJ_Boat(gp), CAVE_BOAT_COL, CAVE_BOAT_ROW);
+    }
+
     public void setNPC() {
         switch (gp.currentMap) {
             case ISLAND -> {
-                gp.npc[0] = new NPC_OldMan(gp);
-                gp.npc[0].worldX = gp.tileSize * WIZARD_COL;
-                gp.npc[0].worldY = gp.tileSize * WIZARD_ROW;
+                placeNPC(0, new NPC_OldMan(gp), WIZARD_COL, WIZARD_ROW);
+                if (gp.storyStage == StoryStage.DOG_FOUND) {
+                    placeNPC(1, new NPC_Dog(gp), DOG_HOME_COL, DOG_HOME_ROW);
+                }
             }
+            case LAST_CAVE -> placeNPC(0, new NPC_Dog(gp), DOG_COL, DOG_ROW);
             case CAVE_01, CAVE_02, CAVE_03 -> {
-                // No NPCs in caves
+                // No NPCs in the mazes
             }
         }
     }
 
+    private void placeNPC(int index, Entity npc, int col, int row) {
+        npc.worldX = gp.tileSize * col;
+        npc.worldY = gp.tileSize * row;
+        gp.npc[index] = npc;
+    }
+
     public void setMonster() {
         switch (gp.currentMap) {
-            case ISLAND -> {
-                // No monsters on the island
+            case ISLAND, LAST_CAVE -> {
+                // No monsters here
             }
             case CAVE_01, CAVE_02, CAVE_03 -> setZombies();
         }

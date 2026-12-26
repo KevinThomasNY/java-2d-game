@@ -40,6 +40,7 @@ public class GamePanel extends JPanel implements Runnable {
     public CollisionChecker cChecker = new CollisionChecker(this);
     public AssetSetter aSetter = new AssetSetter(this);
     public UI ui = new UI(this);
+    RowingScene rowingScene = new RowingScene(this);
     Thread gameThread;
     public Player player = new Player(this,keyH);
     public SuperObject obj[] = new SuperObject[10];
@@ -108,6 +109,9 @@ public class GamePanel extends JPanel implements Runnable {
         if(gameState == GameState.PAUSE){
 
         }
+        if(gameState == GameState.ROWING){
+            rowingScene.update();
+        }
     }
 
     private void updateEntities(Entity[] entities) {
@@ -130,6 +134,8 @@ public class GamePanel extends JPanel implements Runnable {
 
         if(gameState == GameState.KNOCKED_OUT){
             player.draw(g2); // alone in the dark
+        } else if(gameState == GameState.ROWING){
+            rowingScene.draw(g2);
         } else {
             drawGameElements(g2);
         }

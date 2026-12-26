@@ -4,7 +4,8 @@ public enum MapType {
     ISLAND(0, false, 0, 0, 0),
     CAVE_01(1, true, 15, 15, 2),
     CAVE_02(2, true, 21, 21, 4),
-    CAVE_03(3, true, 31, 31, 7);
+    CAVE_03(3, true, 31, 31, 7),
+    LAST_CAVE(4, false, 0, 0, 0);
 
     private final int level;
     private final boolean isMaze;
@@ -31,11 +32,12 @@ public enum MapType {
             case ISLAND -> CAVE_01;
             case CAVE_01 -> CAVE_02;
             case CAVE_02 -> CAVE_03;
-            case CAVE_03 -> ISLAND;  // Back to island after completing all caves
+            case CAVE_03 -> LAST_CAVE;
+            case LAST_CAVE -> ISLAND;  // Back home by boat
         };
     }
 
     public boolean isLastCave() {
-        return this == CAVE_03;
+        return this == LAST_CAVE;
     }
 }

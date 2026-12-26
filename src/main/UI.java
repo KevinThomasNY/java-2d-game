@@ -53,6 +53,10 @@ public class UI {
         gp.gameState = GameState.DIALOGUE;
     }
 
+    public boolean hasDialogue(){
+        return gp.gameState == GameState.DIALOGUE || gp.gameState == GameState.KNOCKED_OUT || gp.gameState == GameState.ROWING;
+    }
+
     public void nextDialogue(){
         dialoguePage++;
         if(dialoguePage < dialoguePages.length){
@@ -76,7 +80,7 @@ public class UI {
             drawHearts();
             drawPauseScreen();
         }
-        if(gp.gameState == GameState.DIALOGUE || gp.gameState == GameState.KNOCKED_OUT){
+        if(hasDialogue()){
             drawDialogueScreen();
         }
     }

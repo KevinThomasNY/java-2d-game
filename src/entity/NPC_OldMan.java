@@ -28,6 +28,9 @@ public class NPC_OldMan extends Entity{
     private static final String[] PLEASE_HURRY = {
         "Still here, lad? Biscuit hates\nthe dark. Please hurry."
     };
+    private static final String[] BISCUIT_IS_BACK = {
+        "Biscuit! Oh, you silly old dog.\nI thought I had lost you."
+    };
 
     private boolean sawSword = false;
 
@@ -73,6 +76,7 @@ public class NPC_OldMan extends Entity{
                 gp.ui.showDialogue(sawSword ? PLEASE_HURRY : FOUND_THE_SWORD);
                 sawSword = true;
             }
+            case DOG_FOUND -> gp.ui.showDialogue(BISCUIT_IS_BACK);
         }
     }
 
