@@ -1,6 +1,7 @@
 package object;
 
 import main.GamePanel;
+import main.StoryStage;
 import main.UtilityTool;
 
 import javax.imageio.ImageIO;
@@ -40,6 +41,13 @@ public class SuperObject {
         solidArea.y = height;
         solidArea.height -= height;
         solidAreaDefaultY = height;
+    }
+
+    /**
+     * What the player reads when he looks at the object, or null when there is nothing to say.
+     */
+    public String getDescription(StoryStage stage){
+        return null;
     }
 
     public boolean isInFrontOfPlayer(GamePanel gp){

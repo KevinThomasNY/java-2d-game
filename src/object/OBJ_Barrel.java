@@ -1,6 +1,7 @@
 package object;
 
 import main.GamePanel;
+import main.StoryStage;
 
 public class OBJ_Barrel extends SuperObject{
 
@@ -8,5 +9,10 @@ public class OBJ_Barrel extends SuperObject{
         name = "Barrel";
         setup(gp, "/objects/barrel.png", 1, 1);
         collision = true;
+    }
+
+    @Override
+    public String getDescription(StoryStage stage){
+        return "Rain water. A blue haired lad\nlooks back at you.";
     }
 }

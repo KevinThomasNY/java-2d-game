@@ -223,12 +223,23 @@ public class Player extends Entity{
     }
 
     private void interactNPC(int i) {
-        if(i != 999){
-            if(gp.keyH.enteredPressed == true){
+        if(gp.keyH.enteredPressed == true){
+            if(i != 999){
                 gp.npc[i].speak();
+            } else {
+                lookAtObject(gp.cChecker.checkObject(this, true));
             }
         }
         gp.keyH.enteredPressed = false;
+    }
+
+    private void lookAtObject(int i) {
+        if(i != 999){
+            String description = gp.obj[i].getDescription(gp.storyStage);
+            if(description != null){
+                gp.ui.showDialogue(description);
+            }
+        }
     }
 
     public void draw(Graphics2D g2){

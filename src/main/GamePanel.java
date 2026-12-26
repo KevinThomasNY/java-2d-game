@@ -13,7 +13,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     //SCREEN SETTINGS
     final int originalTileSize = 16;
-    final int scale = 3;
+    public final int scale = 3;
 
     public final int tileSize = originalTileSize * scale;
     public final int maxScreenCol = 16;
@@ -41,6 +41,7 @@ public class GamePanel extends JPanel implements Runnable {
     public AssetSetter aSetter = new AssetSetter(this);
     public UI ui = new UI(this);
     RowingScene rowingScene = new RowingScene(this);
+    TitleScene titleScene = new TitleScene(this);
     EndingScene endingScene = new EndingScene(this);
     DebugMode debugMode = new DebugMode(this);
     Thread gameThread;
@@ -50,7 +51,9 @@ public class GamePanel extends JPanel implements Runnable {
     public Entity monster[] = new Entity[10];
 
     public GameState gameState;
+    public int playFrames = 0; // how long this game has taken, without breaks
     private boolean musicOn = true;
+    private int currentMusic;
 
     public GamePanel(){
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
@@ -66,8 +69,8 @@ public class GamePanel extends JPanel implements Runnable {
         aSetter.setNPC();
         aSetter.setMonster();
 
-        playMusic(0);
-        gameState = GameState.PLAY;
+        playMusic(Sound.ISLAND_MUSIC);
+        gameState = GameState.TITLE;
     }
 
     public void startGameThread(){
@@ -102,7 +105,11 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     public void update(){
+        if(gameState == GameState.TITLE){
+            titleScene.update();
+        }
         if(gameState == GameState.PLAY){
+            playFrames++;
             debugMode.update();
             player.update();
             updateEntities(npc);
@@ -198,7 +205,20 @@ public class GamePanel extends JPanel implements Runnable {
         }
     }
 
+    // The island and the caves each have their own music
+    public void playMapMusic(){
+        int mapMusic = currentMap.isCave() ? Sound.CAVE_MUSIC : Sound.ISLAND_MUSIC;
+        if(mapMusic != currentMusic){
+            stopMusic();
+            playMusic(mapMusic);
+            if(!musicOn){
+                stopMusic();
+            }
+        }
+    }
+
     public void playMusic(int i){
+        currentMusic = i;
         music.setFile(i);
         music.play();
         music.loop();

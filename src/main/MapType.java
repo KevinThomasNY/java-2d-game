@@ -37,6 +37,10 @@ public enum MapType {
         };
     }
 
+    public boolean isCave() {
+        return this != ISLAND;
+    }
+
     public boolean isLastCave() {
         return this == LAST_CAVE;
     }

@@ -15,16 +15,22 @@
   </style>
 </head>
 <body>
-  WASD move, Left click or Space sword, Enter talk, P pause, M music
+  WASD or arrows move, Left click or Space sword, Enter talk and look, P pause, M music
   <button id="play">Play</button>
   <div id="game"></div>
   <script>
     // Same order as soundURL in Sound.java
-    const files = ["BlueBoyAdventure", "coin", "powerup", "unlock", "fanfare", "chipwall", "swing", "hit", "hurt"];
+    const files = ["BlueBoyAdventure", "coin", "powerup", "unlock", "fanfare", "chipwall", "swing", "hit", "hurt",
+                   "caves", "bark", "farbark",
+                   "groan", "groan2", "groan3", "groan4", "zombiefall"];
     const playing = [];
 
-    // Space swings the sword, so it must not scroll the page
-    addEventListener("keydown", (event) => { if (event.code === "Space") event.preventDefault(); });
+    // These keys play the game, so they must not scroll the page or open the Mac accent menu
+    // "capture" sees the key before CheerpJ, which does not pass it on
+    addEventListener("keydown", (event) => {
+      const isShortcut = event.metaKey || event.ctrlKey;
+      if (!isShortcut && /^(Space|Arrow|Key)/.test(event.code)) event.preventDefault();
+    }, { capture: true });
 
     // Browsers only allow sound after a click
     document.getElementById("play").onclick = async (event) => {

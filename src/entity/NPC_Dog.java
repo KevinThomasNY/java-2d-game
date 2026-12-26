@@ -3,6 +3,7 @@ package entity;
 import main.AssetSetter;
 import main.Direction;
 import main.GamePanel;
+import main.Sound;
 import main.StoryStage;
 
 import java.awt.Point;
@@ -88,6 +89,7 @@ public class NPC_Dog extends Entity{
     }
 
     public void speak(){
+        gp.playSE(Sound.BARK);
         gp.ui.showDialogue(gp.storyStage == StoryStage.HOME ? HAPPY_AT_HOME : WONT_LEAVE);
     }
 
@@ -105,6 +107,7 @@ public class NPC_Dog extends Entity{
     private void waitForHelp(){
         if(!barked && isPlayerClose()){
             barked = true;
+            gp.playSE(Sound.BARK);
             gp.ui.showMessage("Woof!");
             actionLockCounter = LOOK_AT_CHEST_FRAMES; // turns around to you
         }

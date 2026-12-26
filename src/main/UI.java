@@ -72,11 +72,17 @@ public class UI {
         g2.setFont(arial_40);
         g2.setColor(Color.white);
 
+        if(gp.gameState == GameState.TITLE){
+            gp.titleScene.draw(g2);
+        }
         if(gp.gameState == GameState.PLAY){
             drawHearts();
             drawMessage();
             if(gp.debugMode.windowOpen){
                 drawDebugWindow();
+            }
+            if(gp.storyStage == StoryStage.HOME){
+                drawShadowText("Press R to play again", 24F, gp.screenHeight - gp.tileSize/2);
             }
         }
         if(gp.gameState == GameState.PAUSE){
@@ -141,15 +147,23 @@ public class UI {
     }
 
     private void drawTheEnd(){
-        g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 80f));
-        String text = "THE END";
+        drawShadowText("THE END", 80F, gp.tileSize*2);
+        drawShadowText(gp.endingScene.getTimeText(), 30F, gp.screenHeight - gp.tileSize);
+    }
+
+    /**
+     * Draws white text with a black shadow in the middle of the screen. Returns where it ends.
+     */
+    public int drawShadowText(String text, float size, int y){
+        g2.setFont(g2.getFont().deriveFont(Font.PLAIN, size));
         int x = getXForCenteredText(text);
-        int y = gp.tileSize*2;
+        int shadow = Math.max(2, (int)size/20);
 
         g2.setColor(Color.black);
-        g2.drawString(text, x + 4, y + 4);
+        g2.drawString(text, x + shadow, y + shadow);
         g2.setColor(Color.white);
         g2.drawString(text, x, y);
+        return gp.screenWidth - x;
     }
 
     private void drawDebugWindow(){

@@ -50,6 +50,10 @@ public class EventHandler {
     }
 
     private void checkIslandEvents() {
+        if (gp.storyStage == StoryStage.HOME && gp.keyH.restartPressed) {
+            playAgain();
+            return;
+        }
         // Once the wizard has finished talking
         if (gp.storyStage == StoryStage.THANKED && gp.gameState == GameState.PLAY) {
             goHome();
@@ -125,6 +129,16 @@ public class EventHandler {
         gp.endingScene.start();
     }
 
+    private void playAgain() {
+        gp.keyH.restartPressed = false;
+        gp.ui.messageOn = false;
+        gp.storyStage = StoryStage.ARRIVED;
+        gp.playFrames = 0;
+        gp.player.direction = Direction.UP;
+        transitionToMap(MapType.ISLAND);
+        gp.gameState = GameState.TITLE;
+    }
+
     /**
      * The player wakes up at the start of the same level, in a new maze.
      */
@@ -132,6 +146,7 @@ public class EventHandler {
         gp.ui.messageOn = false;
         gp.ui.showDialogue(KNOCKED_OUT_LINES[gp.currentMap.getLevel() - 1]);
         gp.gameState = GameState.KNOCKED_OUT;
+        gp.playSE(Sound.FAR_BARK);
 
         gp.player.direction = Direction.DOWN;
         transitionToMap(gp.currentMap);
@@ -146,6 +161,7 @@ public class EventHandler {
 
         // Load the new map (static or generated)
         gp.mapManager.loadMap(targetMap);
+        gp.playMapMusic();
 
         // Move player to spawn position
         int spawnCol = gp.mapManager.getSpawnCol(targetMap);
