@@ -2,6 +2,8 @@
 
 Simple 2D adventure/maze game built in Java.
 
+## Play it live: [finding-biscuit.vercel.app](https://finding-biscuit.vercel.app)
+
 ## Showcase
 ![Title screen](res/screenshots/title.png)
 ![Cave entrance](res/screenshots/cave-entrance.png)
