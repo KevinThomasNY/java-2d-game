@@ -1,5 +1,6 @@
 package main;
 
+import entity.MON_Zombie;
 import entity.NPC_OldMan;
 import object.OBJ_Barrel;
 import object.OBJ_Boat;
@@ -105,6 +106,25 @@ public class AssetSetter {
             case CAVE_01, CAVE_02, CAVE_03 -> {
                 // No NPCs in caves
             }
+        }
+    }
+
+    public void setMonster() {
+        switch (gp.currentMap) {
+            case ISLAND -> {
+                // No monsters on the island
+            }
+            case CAVE_01, CAVE_02, CAVE_03 -> setZombies();
+        }
+    }
+
+    private void setZombies() {
+        int index = 0;
+        for (int[] position : gp.mapManager.getZombiePositions()) {
+            gp.monster[index] = new MON_Zombie(gp);
+            gp.monster[index].worldX = gp.tileSize * position[0];
+            gp.monster[index].worldY = gp.tileSize * position[1];
+            index++;
         }
     }
 }

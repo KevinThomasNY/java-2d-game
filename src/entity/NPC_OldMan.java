@@ -8,7 +8,6 @@ import main.StoryStage;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.util.Random;
 
 public class NPC_OldMan extends Entity{
 
@@ -51,25 +50,7 @@ public class NPC_OldMan extends Entity{
         right2 = setup("/npc/oldman_right_2");
     }
     public void setAction(){
-        actionLockCounter++;
-        if(actionLockCounter == 120){
-            Random random = new Random();
-            int i = random.nextInt(100)+1;
-            if(i <= 25){
-                direction = Direction.UP;;
-            }
-            if(i > 25 && i <= 50){
-                direction = Direction.DOWN;
-            }
-            if(i > 50 && i <= 75){
-                direction = Direction.LEFT;
-            }
-            if(i > 75 && i <= 100){
-                direction = Direction.RIGHT;
-            }
-            actionLockCounter = 0;
-        }
-
+        walkRandomly();
     }
     // Waits at the crossroads, and walks around after the first talk
     public void update(){

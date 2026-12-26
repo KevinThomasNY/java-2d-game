@@ -1,5 +1,7 @@
 package main;
 
+import java.util.List;
+
 /**
  * Manages map loading, generation, and transitions.
  * Single responsibility: Handle all map-related operations.
@@ -16,6 +18,7 @@ public class MapManager {
     private int exitCol, exitRow;
     private int keyCol, keyRow;
     private int bootsCol, bootsRow;
+    private List<int[]> zombiePositions;
 
     public MapManager(GamePanel gp) {
         this.gp = gp;
@@ -38,7 +41,8 @@ public class MapManager {
     private void generateMaze(MapType mapType) {
         currentMazeGenerator = new MazeGenerator(
             mapType.getMazeWidth(),
-            mapType.getMazeHeight()
+            mapType.getMazeHeight(),
+            mapType.getZombieCount()
         );
 
         int[][] worldMap = currentMazeGenerator.generate(gp.maxWorldCol, gp.maxWorldRow);
@@ -51,6 +55,7 @@ public class MapManager {
         keyRow = currentMazeGenerator.getKeyRow();
         bootsCol = currentMazeGenerator.getBootsCol();
         bootsRow = currentMazeGenerator.getBootsRow();
+        zombiePositions = currentMazeGenerator.getZombiePositions();
     }
 
     /**
@@ -92,6 +97,7 @@ public class MapManager {
     public int getKeyRow() { return keyRow; }
     public int getBootsCol() { return bootsCol; }
     public int getBootsRow() { return bootsRow; }
+    public List<int[]> getZombiePositions() { return zombiePositions; }
 
     public boolean hasExit() {
         return currentMazeGenerator != null;

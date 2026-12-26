@@ -5,5 +5,5 @@ cd "$(dirname "$0")"
 rm -rf out/web
 javac --release 21 -encoding UTF-8 -d out/web src/*/*.java
 jar --create --file out/game.jar --main-class main.Main -C out/web . \
-  -C res maps -C res npc -C res objects -C res player -C res tiles
+  -C res maps -C res monster -C res npc -C res objects -C res player -C res tiles
 npx --yes http-server . -a 127.0.0.1 -p 8090 -c-1

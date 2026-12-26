@@ -84,6 +84,7 @@ public class EventHandler {
         clearAssets();
         gp.aSetter.setObject();
         gp.aSetter.setNPC();
+        gp.aSetter.setMonster();
 
         // Show level message (optional)
         if (targetMap.isMaze()) {
@@ -99,6 +100,9 @@ public class EventHandler {
         }
         for (int i = 0; i < gp.npc.length; i++) {
             gp.npc[i] = null;
+        }
+        for (int i = 0; i < gp.monster.length; i++) {
+            gp.monster[i] = null;
         }
     }
 

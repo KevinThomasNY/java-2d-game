@@ -1,15 +1,18 @@
 package main;
 
 public enum Direction {
-    UP("up"),
-    DOWN("down"),
-    LEFT("left"),
-    RIGHT("right");
+    UP("up", 0, -1),
+    DOWN("down", 0, 1),
+    LEFT("left", -1, 0),
+    RIGHT("right", 1, 0);
 
     private final String value;
+    public final int dx, dy;
 
-    Direction(String value) {
+    Direction(String value, int dx, int dy) {
         this.value = value;
+        this.dx = dx;
+        this.dy = dy;
     }
 
     public String getValue() {

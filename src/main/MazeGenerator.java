@@ -7,12 +7,21 @@ import java.util.Random;
 
 /**
  * Generates random mazes using the Recursive Backtracking algorithm.
- * Produces perfect mazes (exactly one path between any two points).
+ * Then opens a few rooms, so there is space to move around.
  */
 public class MazeGenerator {
 
     private static final int WALL = 40;   // Wall tile index
     private static final int PATH = 39;   // Earth/floor tile index
+
+    // Open rooms
+    private static final int TILES_PER_ROOM = 75; // one room for every 75 tiles of maze
+    private static final int[] ROOM_WIDTHS = {3, 5};
+    private static final int ROOM_HEIGHT = 3;
+
+    // Zombies start at least this many tiles away
+    private static final int ZOMBIE_DISTANCE_TO_SPAWN = 7;
+    private static final int ZOMBIE_DISTANCE_TO_KEY = 3;
 
     private final int width;
     private final int height;
@@ -24,16 +33,19 @@ public class MazeGenerator {
     private int exitCol, exitRow;
     private int keyCol, keyRow;
     private int bootsCol, bootsRow;
+    private final int zombieCount;
+    private final List<int[]> zombiePositions = new ArrayList<>();
     
     // Door position (adjacent to exit, blocking access)
     private int doorCol, doorRow;
 
-    public MazeGenerator(int width, int height) {
+    public MazeGenerator(int width, int height, int zombieCount) {
         // Ensure odd dimensions for proper maze generation
         this.width = (width % 2 == 0) ? width + 1 : width;
         this.height = (height % 2 == 0) ? height + 1 : height;
         this.maze = new int[this.width][this.height];
         this.random = new Random();
+        this.zombieCount = zombieCount;
     }
 
     /**
@@ -49,6 +61,7 @@ public class MazeGenerator {
 
         // Start carving from (1,1)
         carve(1, 1);
+        openRooms();
 
         // Set spawn point (top-left area)
         spawnCol = 1;
@@ -64,6 +77,29 @@ public class MazeGenerator {
         placeItems();
 
         return toWorldMap(worldWidth, worldHeight);
+    }
+
+    private void openRooms() {
+        int roomCount = width * height / TILES_PER_ROOM;
+
+        for (int i = 0; i < roomCount; i++) {
+            int roomWidth = ROOM_WIDTHS[random.nextInt(ROOM_WIDTHS.length)];
+            int roomCol = randomRoomStart(width, roomWidth);
+            int roomRow = randomRoomStart(height, ROOM_HEIGHT);
+
+            for (int x = roomCol; x < roomCol + roomWidth; x++) {
+                for (int y = roomRow; y < roomRow + ROOM_HEIGHT; y++) {
+                    maze[x][y] = PATH;
+                }
+            }
+        }
+    }
+
+    /**
+     * Rooms start on a corridor (odd numbers) and stay clear of the exit side.
+     */
+    private int randomRoomStart(int mazeSize, int roomSize) {
+        return 1 + 2 * random.nextInt((mazeSize - 1 - roomSize) / 2);
     }
 
     private void placeItems() {
@@ -116,6 +152,21 @@ public class MazeGenerator {
             bootsCol = spawnCol;
             bootsRow = spawnRow;
         }
+
+        placeZombies(validTiles);
+    }
+
+    private void placeZombies(List<int[]> validTiles) {
+        validTiles.removeIf(pos -> distance(pos, spawnCol, spawnRow) < ZOMBIE_DISTANCE_TO_SPAWN
+                || distance(pos, keyCol, keyRow) < ZOMBIE_DISTANCE_TO_KEY);
+        Collections.shuffle(validTiles, random);
+
+        int count = Math.min(zombieCount, validTiles.size());
+        zombiePositions.addAll(validTiles.subList(0, count));
+    }
+
+    private int distance(int[] pos, int col, int row) {
+        return Math.abs(pos[0] - col) + Math.abs(pos[1] - row);
     }
     
     /**
@@ -254,6 +305,10 @@ public class MazeGenerator {
         keyRow += offsetY;
         bootsCol += offsetX;
         bootsRow += offsetY;
+        for (int[] pos : zombiePositions) {
+            pos[0] += offsetX;
+            pos[1] += offsetY;
+        }
 
         return worldMap;
     }
@@ -266,6 +321,7 @@ public class MazeGenerator {
     public int getKeyRow() { return keyRow; }
     public int getBootsCol() { return bootsCol; }
     public int getBootsRow() { return bootsRow; }
+    public List<int[]> getZombiePositions() { return zombiePositions; }
 
     private enum Direction {
         UP(0, -1), DOWN(0, 1), LEFT(-1, 0), RIGHT(1, 0);

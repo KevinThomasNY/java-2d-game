@@ -8,8 +8,11 @@ import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.Random;
 
 public class Entity {
+    private static final int CHANGE_DIRECTION_FRAMES = 120;
+
     GamePanel gp;
     public int worldX, worldY;
     public int speed;
@@ -29,6 +32,14 @@ public class Entity {
         this.gp = gp;
     }
     public void setAction(){}
+    public void walkRandomly(){
+        actionLockCounter++;
+        if(actionLockCounter == CHANGE_DIRECTION_FRAMES){
+            Direction[] directions = Direction.values();
+            direction = directions[new Random().nextInt(directions.length)];
+            actionLockCounter = 0;
+        }
+    }
     public void speak(){
         direction = gp.player.direction.getOpposite();
         actionLockCounter = 0;
@@ -80,6 +91,7 @@ public class Entity {
         collisionOn = false;
         gp.cChecker.checkTile(this);
         gp.cChecker.checkObject(this, false);
+        gp.cChecker.checkEntity(this, gp.monster);
         gp.cChecker.checkPlayer(this);
 
         // If collision is false, player can move

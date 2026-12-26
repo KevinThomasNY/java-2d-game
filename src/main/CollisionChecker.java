@@ -2,6 +2,12 @@ package main;
 
 import entity.Entity;
 
+import java.awt.Point;
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Queue;
+
 public class CollisionChecker {
     GamePanel gp;
     public CollisionChecker(GamePanel gp){
@@ -128,7 +134,7 @@ public class CollisionChecker {
         int index = 999;
 
         for(int i = 0; i < target.length; i++){
-            if(target[i] != null){
+            if(target[i] != null && target[i] != entity){
                 // Get entity's solid area position
                 entity.solidArea.x = entity.worldX + entity.solidArea.x;
                 entity.solidArea.y = entity.worldY + entity.solidArea.y;
@@ -213,5 +219,70 @@ public class CollisionChecker {
         entity.solidArea.y = entity.solidAreaDefaultY;
         gp.player.solidArea.x = gp.player.solidAreaDefaultX;
         gp.player.solidArea.y = gp.player.solidAreaDefaultY;
+    }
+
+    /**
+     * Finds the first step of the shortest way to the target.
+     * Returns null when the target is more than maxSteps tiles away.
+     */
+    public Direction findWay(Entity entity, Entity target, int maxSteps){
+        Point start = getTile(entity);
+        Point goal = getTile(target);
+        if(start.equals(goal)){
+            return getDirection(target.worldX - entity.worldX, target.worldY - entity.worldY);
+        }
+
+        // Search outwards from the target until we reach the entity
+        Map<Point, Integer> steps = new HashMap<>();
+        Queue<Point> toVisit = new ArrayDeque<>();
+        steps.put(goal, 0);
+        toVisit.add(goal);
+
+        while(!toVisit.isEmpty()){
+            Point tile = toVisit.poll();
+            if(steps.get(tile) == maxSteps){
+                return null;
+            }
+            for(Direction direction : Direction.values()){
+                Point next = new Point(tile.x + direction.dx, tile.y + direction.dy);
+                if(next.equals(start)){
+                    return direction.getOpposite();
+                }
+                boolean isWall = gp.tileM.tile[gp.tileM.mapTileNum[next.x][next.y]].collision;
+                if(!isWall && !steps.containsKey(next)){
+                    steps.put(next, steps.get(tile) + 1);
+                    toVisit.add(next);
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Finds the side step that brings an entity back to the middle of its tile.
+     */
+    public Direction getWayToTileCenter(Entity entity, Direction wantedDirection){
+        Point center = getCenter(entity);
+        int distanceX = gp.tileSize/2 - center.x % gp.tileSize;
+        int distanceY = gp.tileSize/2 - center.y % gp.tileSize;
+
+        return wantedDirection.dx == 0 ? getDirection(distanceX, 0) : getDirection(0, distanceY);
+    }
+
+    private Direction getDirection(int distanceX, int distanceY){
+        if(Math.abs(distanceX) > Math.abs(distanceY)){
+            return distanceX < 0 ? Direction.LEFT : Direction.RIGHT;
+        }
+        return distanceY < 0 ? Direction.UP : Direction.DOWN;
+    }
+
+    private Point getTile(Entity entity){
+        Point center = getCenter(entity);
+        return new Point(center.x / gp.tileSize, center.y / gp.tileSize);
+    }
+
+    private Point getCenter(Entity entity){
+        return new Point(entity.worldX + entity.solidArea.x + entity.solidArea.width/2,
+                entity.worldY + entity.solidArea.y + entity.solidArea.height/2);
     }
 }

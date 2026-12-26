@@ -44,6 +44,7 @@ public class GamePanel extends JPanel implements Runnable {
     public Player player = new Player(this,keyH);
     public SuperObject obj[] = new SuperObject[10];
     public Entity npc[] = new Entity[10];
+    public Entity monster[] = new Entity[10];
 
     public GameState gameState;
     private boolean musicOn = true;
@@ -59,6 +60,7 @@ public class GamePanel extends JPanel implements Runnable {
     public void setupGame(){
         aSetter.setObject();
         aSetter.setNPC();
+        aSetter.setMonster();
 
         playMusic(0);
         gameState = GameState.PLAY;
@@ -99,6 +101,7 @@ public class GamePanel extends JPanel implements Runnable {
         if(gameState == GameState.PLAY){
             player.update();
             updateEntities(npc);
+            updateEntities(monster);
             eHandler.checkEvent();
         }
         if(gameState == GameState.PAUSE){
@@ -132,7 +135,8 @@ public class GamePanel extends JPanel implements Runnable {
     private void drawGameElements(Graphics2D g2) {
         tileM.draw(g2);
         drawObjects(g2, false);
-        drawEntities(g2);
+        drawEntities(g2, npc);
+        drawEntities(g2, monster);
         player.draw(g2);
         tileM.drawWaterOver(g2, player);
         drawObjects(g2, true); // tall objects the player is standing behind
@@ -146,11 +150,11 @@ public class GamePanel extends JPanel implements Runnable {
         }
     }
 
-    private void drawEntities(Graphics2D g2) {
-        for(int i = 0; i < npc.length; i++){
-            if(npc[i] != null){
-                npc[i].draw(g2);
-                tileM.drawWaterOver(g2, npc[i]);
+    private void drawEntities(Graphics2D g2, Entity[] entities) {
+        for(int i = 0; i < entities.length; i++){
+            if(entities[i] != null){
+                entities[i].draw(g2);
+                tileM.drawWaterOver(g2, entities[i]);
             }
         }
     }
