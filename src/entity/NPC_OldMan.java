@@ -1,11 +1,13 @@
 package entity;
 
+import main.AssetSetter;
 import main.GamePanel;
 import main.UtilityTool;
 import main.Direction;
 import main.StoryStage;
 
 import javax.imageio.ImageIO;
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 
@@ -29,10 +31,21 @@ public class NPC_OldMan extends Entity{
         "Still here, lad? Biscuit hates\nthe dark. Please hurry."
     };
     private static final String[] BISCUIT_IS_BACK = {
-        "Biscuit! Oh, you silly old dog.\nI thought I had lost you."
+        "Biscuit! Oh, you silly old dog.\nI thought I had lost you.",
+        "Thank you, lad. Keep the sword.\nIt has found its hero.",
+        "And the treasure? You just\ncarried mine home."
+    };
+    private static final String[] PEACE_AND_QUIET = {
+        "Biscuit sleeps by the hut again.\nSo do I, thanks to you."
     };
 
+    // At home he strolls in front of his hut and stops at both ends
+    private static final int REST_FRAMES = 90;
+    private static final int STROLL_TILES = 2;
+    private static final Rectangle SMALL_BODY = new Rectangle(8, 16, 32, 28); // fits between the hut and the trees
+
     private boolean sawSword = false;
+    private Direction strollDirection = Direction.RIGHT;
 
     public NPC_OldMan(GamePanel gp){
         super(gp);
@@ -40,6 +53,11 @@ public class NPC_OldMan extends Entity{
         direction = Direction.DOWN;
         speed = 1;
         getImage();
+        if(gp.storyStage == StoryStage.HOME){
+            solidArea = new Rectangle(SMALL_BODY);
+            solidAreaDefaultX = solidArea.x;
+            solidAreaDefaultY = solidArea.y;
+        }
     }
 
     public void getImage(){
@@ -55,10 +73,31 @@ public class NPC_OldMan extends Entity{
     public void setAction(){
         walkRandomly();
     }
-    // Waits at the crossroads, and walks around after the first talk
+    // Waits at the crossroads, walks around after the first talk, and strolls at home
     public void update(){
-        if(gp.storyStage != StoryStage.ARRIVED){
-            super.update();
+        switch(gp.storyStage){
+            case ARRIVED -> {}
+            case HOME -> stroll();
+            default -> super.update();
+        }
+    }
+
+    private void stroll(){
+        if(actionLockCounter < REST_FRAMES){
+            actionLockCounter++;
+            spriteNum = 1;
+            return;
+        }
+        direction = strollDirection;
+        moveIfFree();
+        updateSpriteAnimation();
+
+        int leftEnd = gp.tileSize * AssetSetter.WIZARD_HOME_COL;
+        int rightEnd = leftEnd + gp.tileSize * STROLL_TILES;
+        boolean atEnd = direction == Direction.LEFT ? worldX <= leftEnd : worldX >= rightEnd;
+        if(atEnd || collisionOn){
+            strollDirection = strollDirection.getOpposite();
+            actionLockCounter = 0;
         }
     }
 
@@ -76,7 +115,11 @@ public class NPC_OldMan extends Entity{
                 gp.ui.showDialogue(sawSword ? PLEASE_HURRY : FOUND_THE_SWORD);
                 sawSword = true;
             }
-            case DOG_FOUND -> gp.ui.showDialogue(BISCUIT_IS_BACK);
+            case DOG_FOUND -> {
+                gp.ui.showDialogue(BISCUIT_IS_BACK);
+                gp.storyStage = StoryStage.THANKED;
+            }
+            case HOME -> gp.ui.showDialogue(PEACE_AND_QUIET);
         }
     }
 

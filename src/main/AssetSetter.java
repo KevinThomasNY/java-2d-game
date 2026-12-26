@@ -6,6 +6,7 @@ import entity.NPC_Dog;
 import entity.NPC_OldMan;
 import object.OBJ_Barrel;
 import object.OBJ_Boat;
+import object.OBJ_Bone;
 import object.OBJ_Boots;
 import object.OBJ_Cave;
 import object.OBJ_Chest;
@@ -52,6 +53,14 @@ public class AssetSetter {
     private static final int DOG_HOME_COL = 28;
     private static final int DOG_HOME_ROW = 43;
 
+    // Everyone at home, when the story ends
+    public static final int WIZARD_HOME_COL = 11;
+    private static final int WIZARD_HOME_ROW = 34;
+    private static final int DOG_REST_COL = 10;
+    private static final int DOG_REST_ROW = 33;
+    private static final int BONE_COL = 10;
+    private static final int BONE_ROW = 34;
+
     // Last cave: the way in, Biscuit's treasure and the boat home
     private static final int CAVE_DOOR_COL = 20;
     private static final int CAVE_DOOR_ROW = 16;
@@ -87,6 +96,9 @@ public class AssetSetter {
         placeObject(4, new OBJ_Well(gp), WELL_COL, WELL_ROW);
         placeObject(5, new OBJ_Hut(gp), HUT_COL, HUT_ROW);
         placeObject(6, new OBJ_DogHouse(gp), DOG_HOUSE_COL, DOG_HOUSE_ROW);
+        if (gp.storyStage == StoryStage.HOME) {
+            placeObject(7, new OBJ_Bone(gp), BONE_COL, BONE_ROW);
+        }
     }
 
     public void setSword() {
@@ -123,16 +135,24 @@ public class AssetSetter {
 
     public void setNPC() {
         switch (gp.currentMap) {
-            case ISLAND -> {
-                placeNPC(0, new NPC_OldMan(gp), WIZARD_COL, WIZARD_ROW);
-                if (gp.storyStage == StoryStage.DOG_FOUND) {
-                    placeNPC(1, new NPC_Dog(gp), DOG_HOME_COL, DOG_HOME_ROW);
-                }
-            }
+            case ISLAND -> setIslandNPC();
             case LAST_CAVE -> placeNPC(0, new NPC_Dog(gp), DOG_COL, DOG_ROW);
             case CAVE_01, CAVE_02, CAVE_03 -> {
                 // No NPCs in the mazes
             }
+        }
+    }
+
+    private void setIslandNPC() {
+        if (gp.storyStage == StoryStage.HOME) {
+            placeNPC(0, new NPC_OldMan(gp), WIZARD_HOME_COL, WIZARD_HOME_ROW);
+            gp.npc[0].direction = Direction.RIGHT;
+            placeNPC(1, new NPC_Dog(gp), DOG_REST_COL, DOG_REST_ROW);
+            return;
+        }
+        placeNPC(0, new NPC_OldMan(gp), WIZARD_COL, WIZARD_ROW);
+        if (gp.storyStage == StoryStage.DOG_FOUND) {
+            placeNPC(1, new NPC_Dog(gp), DOG_HOME_COL, DOG_HOME_ROW);
         }
     }
 
@@ -147,7 +167,11 @@ public class AssetSetter {
             case ISLAND, LAST_CAVE -> {
                 // No monsters here
             }
-            case CAVE_01, CAVE_02, CAVE_03 -> setZombies();
+            case CAVE_01, CAVE_02, CAVE_03 -> {
+                if (gp.debugMode.zombiesOn) {
+                    setZombies();
+                }
+            }
         }
     }
 

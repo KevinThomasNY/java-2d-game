@@ -75,6 +75,9 @@ public class UI {
         if(gp.gameState == GameState.PLAY){
             drawHearts();
             drawMessage();
+            if(gp.debugMode.windowOpen){
+                drawDebugWindow();
+            }
         }
         if(gp.gameState == GameState.PAUSE){
             drawHearts();
@@ -82,6 +85,9 @@ public class UI {
         }
         if(hasDialogue()){
             drawDialogueScreen();
+        }
+        if(gp.gameState == GameState.THE_END){
+            drawTheEnd();
         }
     }
 
@@ -132,6 +138,34 @@ public class UI {
         int y = gp.screenHeight/2;
 
         g2.drawString(text, x, y);
+    }
+
+    private void drawTheEnd(){
+        g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 80f));
+        String text = "THE END";
+        int x = getXForCenteredText(text);
+        int y = gp.tileSize*2;
+
+        g2.setColor(Color.black);
+        g2.drawString(text, x + 4, y + 4);
+        g2.setColor(Color.white);
+        g2.drawString(text, x, y);
+    }
+
+    private void drawDebugWindow(){
+        int lineHeight = gp.tileSize/2;
+        String[] lines = gp.debugMode.getLines();
+        int height = lineHeight * (lines.length + 1);
+        int x = gp.tileSize/2;
+        int y = gp.screenHeight - height - gp.tileSize/2;
+
+        drawSubWindow(x, y, gp.tileSize*5, height);
+
+        g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 18F));
+        for(String line : lines){
+            y += lineHeight;
+            g2.drawString(line, x + lineHeight, y + 6);
+        }
     }
 
     public void drawDialogueScreen(){

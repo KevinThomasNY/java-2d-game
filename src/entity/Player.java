@@ -88,8 +88,12 @@ public class Player extends Entity{
         updateSafeCounter();
 
         if(keyH.attackPressed && swingCounter == 0 && gp.storyStage.hasSword()){
-            gp.playSE(Sound.SWING);
-            swingCounter = SWING_FRAMES;
+            if(isFriendInFront()){
+                gp.ui.showMessage("Not near my friends!");
+            } else {
+                gp.playSE(Sound.SWING);
+                swingCounter = SWING_FRAMES;
+            }
         }
         keyH.attackPressed = false;
 
@@ -139,12 +143,25 @@ public class Player extends Entity{
 
     }
 
+    private Rectangle getSwordArea(){
+        return new Rectangle(worldX + direction.dx * SWORD_REACH, worldY + direction.dy * SWORD_REACH, gp.tileSize, gp.tileSize);
+    }
+
+    // The wizard or Biscuit
+    private boolean isFriendInFront(){
+        for(Entity friend : gp.npc){
+            if(friend != null && getSwordArea().intersects(friend.worldX, friend.worldY, gp.tileSize, gp.tileSize)){
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void swingSword(){
         swingCounter--;
 
-        Rectangle sword = new Rectangle(worldX + direction.dx * SWORD_REACH, worldY + direction.dy * SWORD_REACH, gp.tileSize, gp.tileSize);
         for(Entity monster : gp.monster){
-            if(monster != null && sword.intersects(monster.getBody()) && monster.takeHit()){
+            if(monster != null && getSwordArea().intersects(monster.getBody()) && monster.takeHit()){
                 gp.playSE(Sound.HIT);
                 monster.push(direction);
             }

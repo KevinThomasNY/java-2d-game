@@ -6,6 +6,7 @@ import javax.sound.sampled.Clip;
 import java.net.URL;
 
 public class Sound {
+    public static final int FANFARE = 4;
     public static final int SWING = 6;
     public static final int HIT = 7;
     public static final int HURT = 8;
@@ -24,7 +25,7 @@ public class Sound {
         soundURL[1] = getClass().getResource("/sound/coin.wav");
         soundURL[2] = getClass().getResource("/sound/powerup.wav");
         soundURL[3] = getClass().getResource("/sound/unlock.wav");
-        soundURL[4] = getClass().getResource("/sound/fanfare.wav");
+        soundURL[FANFARE] = getClass().getResource("/sound/fanfare.wav");
         soundURL[5] = getClass().getResource("/sound/chipwall.wav");
         soundURL[SWING] = getClass().getResource("/sound/swing.wav");
         soundURL[HIT] = getClass().getResource("/sound/hit.wav");

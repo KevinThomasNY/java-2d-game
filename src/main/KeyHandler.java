@@ -30,6 +30,7 @@ public class KeyHandler implements KeyListener {
         }
 
         if(gp.gameState == GameState.PLAY){
+            gp.debugMode.pressKey(code);
             if(code == KeyEvent.VK_W) {
                 upPressed = true;
             }

@@ -1,5 +1,7 @@
 package main;
 
+import entity.Player;
+
 import java.awt.*;
 
 public class EventHandler {
@@ -15,6 +17,10 @@ public class EventHandler {
     private static final int CAVE_DOCK_COL = 25;
     private static final int CAVE_DOCK_TOP_ROW = 23;
     private static final int CAVE_DOCK_BOTTOM_ROW = 24;
+
+    // Beside the wizard's hut
+    private static final int HOME_COL = 13;
+    private static final int HOME_ROW = 34;
 
     GamePanel gp;
     Rectangle eventRect;
@@ -44,9 +50,15 @@ public class EventHandler {
     }
 
     private void checkIslandEvents() {
+        // Once the wizard has finished talking
+        if (gp.storyStage == StoryStage.THANKED && gp.gameState == GameState.PLAY) {
+            goHome();
+            return;
+        }
+
         // Cave entrance at (10, 10)
         if (hit(10, 10, "any")) {
-            if (gp.storyStage == StoryStage.DOG_FOUND) {
+            if (gp.storyStage.foundDog()) {
                 gp.ui.showMessage("The cave is quiet now.");
             } else if (gp.storyStage.hasSword()) {
                 transitionToMap(MapType.CAVE_01);
@@ -74,7 +86,6 @@ public class EventHandler {
                     transitionToMap(nextMap);
                     if (nextMap.isLastCave()) {
                         gp.player.direction = Direction.DOWN;
-                        gp.ui.showMessage("Woof!");
                     }
                 }
             }
@@ -101,6 +112,20 @@ public class EventHandler {
     }
 
     /**
+     * The end of the story: everyone is back at the hut.
+     */
+    private void goHome() {
+        gp.ui.messageOn = false;
+        gp.storyStage = StoryStage.HOME;
+        transitionToMap(MapType.ISLAND);
+
+        gp.player.worldX = gp.tileSize * HOME_COL;
+        gp.player.worldY = gp.tileSize * HOME_ROW - Player.DEFAULT_SPEED; // one step away from the trees
+        gp.player.direction = Direction.LEFT;
+        gp.endingScene.start();
+    }
+
+    /**
      * The player wakes up at the start of the same level, in a new maze.
      */
     private void knockOut() {
@@ -115,7 +140,7 @@ public class EventHandler {
     /**
      * Handles map transition logic.
      */
-    private void transitionToMap(MapType targetMap) {
+    public void transitionToMap(MapType targetMap) {
         // Update current map
         gp.currentMap = targetMap;
 

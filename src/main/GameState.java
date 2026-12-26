@@ -5,5 +5,6 @@ public enum GameState {
     PAUSE,
     DIALOGUE,
     KNOCKED_OUT,
-    ROWING
+    ROWING,
+    THE_END
 }

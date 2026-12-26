@@ -41,6 +41,8 @@ public class GamePanel extends JPanel implements Runnable {
     public AssetSetter aSetter = new AssetSetter(this);
     public UI ui = new UI(this);
     RowingScene rowingScene = new RowingScene(this);
+    EndingScene endingScene = new EndingScene(this);
+    DebugMode debugMode = new DebugMode(this);
     Thread gameThread;
     public Player player = new Player(this,keyH);
     public SuperObject obj[] = new SuperObject[10];
@@ -101,6 +103,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     public void update(){
         if(gameState == GameState.PLAY){
+            debugMode.update();
             player.update();
             updateEntities(npc);
             updateEntities(monster);
@@ -111,6 +114,10 @@ public class GamePanel extends JPanel implements Runnable {
         }
         if(gameState == GameState.ROWING){
             rowingScene.update();
+        }
+        if(gameState == GameState.THE_END){
+            updateEntities(npc);
+            endingScene.update();
         }
     }
 
@@ -201,10 +208,17 @@ public class GamePanel extends JPanel implements Runnable {
         music.stop();
     }
 
+    // Carries on from where it stopped, if the player wants music
+    public void resumeMusic(){
+        if(musicOn){
+            music.loop();
+        }
+    }
+
     public void toggleMusic(){
         musicOn = !musicOn;
         if(musicOn){
-            music.loop(); // carries on from where it stopped
+            resumeMusic();
             ui.showMessage("Music on");
         } else {
             stopMusic();
