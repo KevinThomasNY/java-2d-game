@@ -41,10 +41,10 @@ public class Player extends Entity{
 
     public void setDefaultValues(){
 
-        worldX = gp.tileSize * 23;
-        worldY = gp.tileSize * 21;
+        worldX = gp.tileSize * gp.mapManager.getSpawnCol(gp.currentMap);
+        worldY = gp.tileSize * gp.mapManager.getSpawnRow(gp.currentMap);
         speed = DEFAULT_SPEED;
-        direction = Direction.DOWN;
+        direction = Direction.UP;
     }
 
     public void getPlayerImage(){
@@ -94,6 +94,7 @@ public class Player extends Entity{
             spriteNum = 1;
             standCounter = 0;
             }
+            interactNPC(gp.cChecker.checkEntity(this, gp.npc));
         }
 
     }
@@ -132,6 +133,13 @@ public class Player extends Entity{
                     gp.obj[i] = null;
                     gp.ui.showMessage("GOOOOO!");
                     break;
+
+                case "Sword":
+                    gp.playSE(2);
+                    gp.storyStage = StoryStage.HAS_SWORD;
+                    gp.obj[i] = null;
+                    gp.ui.showMessage("You got the wizard's sword!");
+                    break;
             }
         } else {
             // No object collision - reset the door tracker
@@ -142,7 +150,6 @@ public class Player extends Entity{
     private void interactNPC(int i) {
         if(i != 999){
             if(gp.keyH.enteredPressed == true){
-                gp.gameState = GameState.DIALOGUE;
                 gp.npc[i].speak();
             }
         }

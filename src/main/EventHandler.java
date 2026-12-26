@@ -35,7 +35,11 @@ public class EventHandler {
     private void checkIslandEvents() {
         // Cave entrance at (10, 10)
         if (hit(10, 10, "any")) {
-            transitionToMap(MapType.CAVE_01);
+            if (gp.storyStage == StoryStage.HAS_SWORD) {
+                transitionToMap(MapType.CAVE_01);
+            } else {
+                gp.ui.showMessage("It's too dangerous without a sword!");
+            }
         }
     }
 

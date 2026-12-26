@@ -10,6 +10,7 @@ import object.OBJ_Door;
 import object.OBJ_FishRack;
 import object.OBJ_Hut;
 import object.OBJ_Key;
+import object.OBJ_Sword;
 import object.OBJ_Well;
 import object.SuperObject;
 
@@ -33,6 +34,14 @@ public class AssetSetter {
     private static final int HUT_ROW = 31;
     private static final int DOG_HOUSE_COL = 9;
     private static final int DOG_HOUSE_ROW = 33;
+
+    // Wizard's sword, in front of his door
+    private static final int SWORD_COL = 12;
+    private static final int SWORD_ROW = 34;
+
+    // Old wizard, waiting at the crossroads
+    private static final int WIZARD_COL = 23;
+    private static final int WIZARD_ROW = 20;
 
     GamePanel gp;
 
@@ -58,6 +67,10 @@ public class AssetSetter {
         placeObject(4, new OBJ_Well(gp), WELL_COL, WELL_ROW);
         placeObject(5, new OBJ_Hut(gp), HUT_COL, HUT_ROW);
         placeObject(6, new OBJ_DogHouse(gp), DOG_HOUSE_COL, DOG_HOUSE_ROW);
+    }
+
+    public void setSword() {
+        placeObject(7, new OBJ_Sword(gp), SWORD_COL, SWORD_ROW);
     }
 
     private void placeObject(int index, SuperObject object, int col, int row) {
@@ -86,8 +99,8 @@ public class AssetSetter {
         switch (gp.currentMap) {
             case ISLAND -> {
                 gp.npc[0] = new NPC_OldMan(gp);
-                gp.npc[0].worldX = gp.tileSize * 21;
-                gp.npc[0].worldY = gp.tileSize * 21;
+                gp.npc[0].worldX = gp.tileSize * WIZARD_COL;
+                gp.npc[0].worldY = gp.tileSize * WIZARD_ROW;
             }
             case CAVE_01, CAVE_02, CAVE_03 -> {
                 // No NPCs in caves

@@ -26,6 +26,7 @@ public class GamePanel extends JPanel implements Runnable {
     public final int maxWorldRow = 50;
 
     public MapType currentMap = MapType.ISLAND;
+    public StoryStage storyStage = StoryStage.ARRIVED;
 
     int FPS = 60;
 

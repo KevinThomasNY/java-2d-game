@@ -6,6 +6,10 @@ package main;
  */
 public class MapManager {
 
+    // The player arrives on the dock, beside the rowboat
+    private static final int ISLAND_SPAWN_COL = 28;
+    private static final int ISLAND_SPAWN_ROW = 42;
+
     private final GamePanel gp;
     private MazeGenerator currentMazeGenerator;
 
@@ -72,16 +76,14 @@ public class MapManager {
         if (mapType.isMaze() && currentMazeGenerator != null) {
             return currentMazeGenerator.getSpawnCol();
         }
-        // Default island spawn
-        return 23;
+        return ISLAND_SPAWN_COL;
     }
 
     public int getSpawnRow(MapType mapType) {
         if (mapType.isMaze() && currentMazeGenerator != null) {
             return currentMazeGenerator.getSpawnRow();
         }
-        // Default island spawn
-        return 21;
+        return ISLAND_SPAWN_ROW;
     }
 
     public int getExitCol() { return exitCol; }

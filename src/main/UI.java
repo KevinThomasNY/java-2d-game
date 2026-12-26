@@ -14,6 +14,8 @@ public class UI {
     int messageCounter = 0;
     public boolean gameFinished = false;
     public String currentDialogue = "";
+    private String[] dialoguePages;
+    private int dialoguePage;
 
     double playTime;
     DecimalFormat dFormat = new DecimalFormat("#0.00");
@@ -28,6 +30,25 @@ public class UI {
     public void showMessage(String text){
         message = text;
         messageOn = true;
+    }
+
+    /**
+     * Opens the dialogue window. Enter turns to the next page.
+     */
+    public void showDialogue(String... pages){
+        dialoguePages = pages;
+        dialoguePage = 0;
+        currentDialogue = pages[dialoguePage];
+        gp.gameState = GameState.DIALOGUE;
+    }
+
+    public void nextDialogue(){
+        dialoguePage++;
+        if(dialoguePage < dialoguePages.length){
+            currentDialogue = dialoguePages[dialoguePage];
+        } else {
+            gp.gameState = GameState.PLAY;
+        }
     }
 
     public void draw(Graphics2D g2) {

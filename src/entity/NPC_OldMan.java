@@ -3,6 +3,7 @@ package entity;
 import main.GamePanel;
 import main.UtilityTool;
 import main.Direction;
+import main.StoryStage;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -11,13 +12,32 @@ import java.util.Random;
 
 public class NPC_OldMan extends Entity{
 
+    private static final String[] ASKS_FOR_HELP = {
+        "Hello, lad! Did that little boat\nbring you all this way?",
+        "Please help me. My dog Biscuit\nran into the cave, and he has\nnot come back.",
+        "Treasure hunters went in there\nlong ago. They still walk around,\nbut they are not alive.",
+        "I was a great wizard once. Now\nI can't even outrun a snail.",
+        "Take my sword, lad. It's by my\nhut, down the path to the west."
+    };
+    private static final String[] WHERE_THE_SWORD_IS = {
+        "My sword is by the hut, lad.\nWest, then south past the trees."
+    };
+    private static final String[] FOUND_THE_SWORD = {
+        "You found my sword! It suits you\nbetter than me.",
+        "Now please, find Biscuit. The cave\nis north of my hut, by the shore."
+    };
+    private static final String[] PLEASE_HURRY = {
+        "Still here, lad? Biscuit hates\nthe dark. Please hurry."
+    };
+
+    private boolean sawSword = false;
+
     public NPC_OldMan(GamePanel gp){
         super(gp);
 
         direction = Direction.DOWN;
         speed = 1;
         getImage();
-        setDialogue();
     }
 
     public void getImage(){
@@ -29,12 +49,6 @@ public class NPC_OldMan extends Entity{
         left2 = setup("/npc/oldman_left_2");
         right1 = setup("/npc/oldman_right_1");
         right2 = setup("/npc/oldman_right_2");
-    }
-    public void setDialogue(){
-        dialogues[0] = "Hello, lad.";
-        dialogues[1] = "So you've come to this island to \nfind the treasure? .";
-        dialogues[2] = "I used to be a great wizard but now... \nI'm a bit too old for taking an adventure.";
-        dialogues[3] = "Well, good luck on you.";
     }
     public void setAction(){
         actionLockCounter++;
@@ -57,8 +71,28 @@ public class NPC_OldMan extends Entity{
         }
 
     }
+    // Waits at the crossroads, and walks around after the first talk
+    public void update(){
+        if(gp.storyStage != StoryStage.ARRIVED){
+            super.update();
+        }
+    }
+
     public void speak(){
         super.speak();
+
+        switch(gp.storyStage){
+            case ARRIVED -> {
+                gp.ui.showDialogue(ASKS_FOR_HELP);
+                gp.storyStage = StoryStage.NEEDS_SWORD;
+                gp.aSetter.setSword();
+            }
+            case NEEDS_SWORD -> gp.ui.showDialogue(WHERE_THE_SWORD_IS);
+            case HAS_SWORD -> {
+                gp.ui.showDialogue(sawSword ? PLEASE_HURRY : FOUND_THE_SWORD);
+                sawSword = true;
+            }
+        }
     }
 
 }
