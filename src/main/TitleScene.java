@@ -9,7 +9,7 @@ import java.awt.*;
  * The first picture of the game: the name, Biscuit and the keys, over the island.
  */
 public class TitleScene {
-    private static final String GAME_NAME = "Finding Biscuit";
+    static final String GAME_NAME = "Finding Biscuit";
     private static final String[] KEYS = {"WASD or arrows", "Left click or Space", "Enter", "P  /  M"};
     private static final String[] ACTIONS = {"Walk", "Swing the sword", "Talk and look", "Pause  /  Music"};
     private static final int BLINK_FRAMES = 40;
