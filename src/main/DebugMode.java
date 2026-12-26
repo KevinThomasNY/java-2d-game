@@ -8,6 +8,8 @@ import java.util.Arrays;
  */
 public class DebugMode {
 
+    // index.html turns it off on the public website
+    private static final boolean ALLOWED = !"false".equals(System.getProperty("debug"));
     private static final int WINDOW_KEY = KeyEvent.VK_0;
     private static final int ZOMBIES_KEY = KeyEvent.VK_Z;
     private static final int FIRST_JUMP_KEY = KeyEvent.VK_1;
@@ -46,6 +48,9 @@ public class DebugMode {
     }
 
     public void pressKey(int code){
+        if(!ALLOWED){
+            return;
+        }
         if(code == WINDOW_KEY){
             windowOpen = !windowOpen;
         }

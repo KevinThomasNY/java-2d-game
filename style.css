@@ -31,6 +31,7 @@ h1 { margin: 0 0 12px; font-size: 56px; font-weight: normal; line-height: 1; tex
 .wizard { position: absolute; left: -84px; bottom: 0; width: 96px; }
 #play { margin-top: 18px; padding: 12px 36px; color: #fff; font: 26px Arial, sans-serif; cursor: pointer; }
 #play:hover { background: #000; }
+#phone { display: none; margin: 18px auto 0; width: 380px; padding: 10px 0; font-size: 24px; line-height: 32px; }
 
 /* Rowing to the island while the game loads. He rows over open sea until the game is ready, then
    the island comes down to the exact place where the game draws it (--game-top is set in index.html) */
@@ -67,3 +68,11 @@ kbd { display: inline-block; min-width: 30px; padding: 4px 8px; text-align: cent
 
 /* Small screens: the keys are on the title screen of the game as well */
 @media (max-height: 740px) { body:not(.poster) #keys { display: none; } }
+
+/* Phones and tablets: no keyboard, no game */
+@media (hover: none) and (pointer: coarse) {
+  #play, #keys, .poster::before, .poster::after { display: none; }
+  #phone { display: block; }
+  .wizard { left: -20px; bottom: -8px; }
+  #credits { padding: 0 60px; text-align: center; line-height: 24px; font-size: 18px; }
+}
