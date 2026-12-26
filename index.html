@@ -15,13 +15,16 @@
   </style>
 </head>
 <body>
-  WASD move, Enter talk, P pause, M music
+  WASD move, Left click or Space sword, Enter talk, P pause, M music
   <button id="play">Play</button>
   <div id="game"></div>
   <script>
     // Same order as soundURL in Sound.java
-    const files = ["BlueBoyAdventure", "coin", "powerup", "unlock", "fanfare", "chipwall"];
+    const files = ["BlueBoyAdventure", "coin", "powerup", "unlock", "fanfare", "chipwall", "swing", "hit", "hurt"];
     const playing = [];
+
+    // Space swings the sword, so it must not scroll the page
+    addEventListener("keydown", (event) => { if (event.code === "Space") event.preventDefault(); });
 
     // Browsers only allow sound after a click
     document.getElementById("play").onclick = async (event) => {

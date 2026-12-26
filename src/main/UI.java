@@ -1,14 +1,19 @@
 package main;
 
+import object.OBJ_Heart;
 import object.OBJ_Key;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
 
 public class UI {
+    private static final int LIFE_PER_HEART = 2;
+
     GamePanel gp;
     Graphics2D g2;
     Font arial_40, arial_80B;
+    private final BufferedImage[] heartImages; // index is the life left in the heart
     public boolean messageOn = false;
     public String message = "";
     int messageCounter = 0;
@@ -25,11 +30,17 @@ public class UI {
         arial_40 = new Font("Arial", Font.PLAIN, 40);
         arial_80B = new Font("Arial", Font.BOLD, 80);
         OBJ_Key key = new OBJ_Key(gp);
+        heartImages = new BufferedImage[]{
+            new OBJ_Heart(gp, "empty").image,
+            new OBJ_Heart(gp, "half").image,
+            new OBJ_Heart(gp, "full").image
+        };
     }
 
     public void showMessage(String text){
         message = text;
         messageOn = true;
+        messageCounter = 0;
     }
 
     /**
@@ -58,13 +69,29 @@ public class UI {
         g2.setColor(Color.white);
 
         if(gp.gameState == GameState.PLAY){
+            drawHearts();
             drawMessage();
         }
         if(gp.gameState == GameState.PAUSE){
+            drawHearts();
             drawPauseScreen();
         }
-        if(gp.gameState == GameState.DIALOGUE){
+        if(gp.gameState == GameState.DIALOGUE || gp.gameState == GameState.KNOCKED_OUT){
             drawDialogueScreen();
+        }
+    }
+
+    /**
+     * Draws the hearts, only in the caves
+     */
+    private void drawHearts() {
+        if(!gp.currentMap.isMaze()) {
+            return;
+        }
+        int hearts = gp.player.maxLife / LIFE_PER_HEART;
+        for(int i = 0; i < hearts; i++) {
+            int lifeInHeart = Math.max(0, Math.min(gp.player.life - i * LIFE_PER_HEART, LIFE_PER_HEART));
+            g2.drawImage(heartImages[lifeInHeart], gp.tileSize/2 + i * gp.tileSize, gp.tileSize/2, null);
         }
     }
 

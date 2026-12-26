@@ -12,6 +12,9 @@ import java.util.Random;
 
 public class Entity {
     private static final int CHANGE_DIRECTION_FRAMES = 120;
+    private static final int BLINK_FRAMES = 4;
+    private static final int PUSH_FRAMES = 8;
+    private static final int PUSH_SPEED = 6;
 
     GamePanel gp;
     public int worldX, worldY;
@@ -27,6 +30,14 @@ public class Entity {
     public int solidAreaDefaultX, solidAreaDefaultY;
     public boolean collisionOn = false;
     public int actionLockCounter = 0;
+
+    // Fighting
+    public int maxLife, life;
+    public boolean gone = false;
+    protected int safeFrames; // nothing can hurt it for this long after a hit
+    protected int safeCounter = 0;
+    protected int pushCounter = 0;
+    private Direction pushDirection;
 
     public Entity(GamePanel gp){
         this.gp = gp;
@@ -44,6 +55,50 @@ public class Entity {
         direction = gp.player.direction.getOpposite();
         actionLockCounter = 0;
     }
+    public void touchPlayer(){}
+
+    /**
+     * Takes one life. Returns false when it was still safe from the last hit.
+     */
+    public boolean takeHit(){
+        if(safeCounter > 0){
+            return false;
+        }
+        life--;
+        safeCounter = safeFrames;
+        return true;
+    }
+
+    public void push(Direction direction){
+        pushDirection = direction;
+        pushCounter = PUSH_FRAMES;
+    }
+
+    protected void movePushed(){
+        pushCounter--;
+        speed = PUSH_SPEED;
+
+        // Slides back without turning around
+        Direction facing = direction;
+        direction = pushDirection;
+        moveIfFree();
+        direction = facing;
+    }
+
+    protected void updateSafeCounter(){
+        if(safeCounter > 0){
+            safeCounter--;
+        }
+    }
+
+    protected boolean isBlinkedOff(){
+        return safeCounter / BLINK_FRAMES % 2 == 1;
+    }
+
+    public Rectangle getBody(){
+        return new Rectangle(worldX + solidArea.x, worldY + solidArea.y, solidArea.width, solidArea.height);
+    }
+
     public void updateSpriteAnimation() {
         spriteCounter++;
         if(spriteCounter > 12){
@@ -87,21 +142,28 @@ public class Entity {
     }
     public void update(){
         setAction();
+        moveIfFree();
+        updateSpriteAnimation();
+    }
 
+    protected void moveIfFree(){
         collisionOn = false;
         gp.cChecker.checkTile(this);
         gp.cChecker.checkObject(this, false);
         gp.cChecker.checkEntity(this, gp.monster);
-        gp.cChecker.checkPlayer(this);
+        if(gp.cChecker.checkPlayer(this)){
+            touchPlayer();
+        }
 
         // If collision is false, player can move
         if(collisionOn == false){
             moveInDirection();
         }
-        updateSpriteAnimation();
-
     }
     public void draw(Graphics2D g2){
+        if(isBlinkedOff()){
+            return;
+        }
         BufferedImage image = null;
         int screenX = worldX - gp.player.worldX + gp.player.screenX;
         int screenY = worldY - gp.player.worldY + gp.player.screenY;

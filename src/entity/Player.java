@@ -17,6 +17,17 @@ public class Player extends Entity{
 
     public static final int DEFAULT_SPEED = 4;
 
+    private static final int MAX_LIFE = 6; // two for each heart
+    private static final int SAFE_FRAMES = 60;
+
+    private static final int SWING_FRAMES = 16;
+    private static final int SWORD_REACH = 32;
+    private static final int SWING_ANGLE = 100;
+    private static final Color SWING_COLOR = new Color(255, 255, 255, 170);
+
+    private BufferedImage swordUp, swordDown, swordLeft, swordRight;
+    private int swingCounter = 0;
+
     public boolean hasKey = false;
     private int lastLockedDoorIndex = -1;
 
@@ -43,8 +54,18 @@ public class Player extends Entity{
 
         worldX = gp.tileSize * gp.mapManager.getSpawnCol(gp.currentMap);
         worldY = gp.tileSize * gp.mapManager.getSpawnRow(gp.currentMap);
-        speed = DEFAULT_SPEED;
+        maxLife = MAX_LIFE;
+        safeFrames = SAFE_FRAMES;
         direction = Direction.UP;
+        resetForNewMap();
+    }
+
+    public void resetForNewMap(){
+        speed = DEFAULT_SPEED;
+        hasKey = false;
+        life = maxLife;
+        safeCounter = 0;
+        swingCounter = 0;
     }
 
     public void getPlayerImage(){
@@ -56,9 +77,27 @@ public class Player extends Entity{
         left2 = setup("/player/boy_left_2");
         right1 = setup("/player/boy_right_1");
         right2 = setup("/player/boy_right_2");
+
+        swordUp = setup("/objects/sword_up");
+        swordDown = setup("/objects/sword_down");
+        swordLeft = setup("/objects/sword_left");
+        swordRight = setup("/objects/sword_right");
     }
 
     public void update(){
+        updateSafeCounter();
+
+        if(keyH.attackPressed && swingCounter == 0 && gp.storyStage.hasSword()){
+            gp.playSE(Sound.SWING);
+            swingCounter = SWING_FRAMES;
+        }
+        keyH.attackPressed = false;
+
+        if(swingCounter > 0){
+            swingSword();
+            return;
+        }
+
         if(keyH.upPressed == true || keyH.downPressed == true || keyH.leftPressed == true || keyH.rightPressed == true){
             if(keyH.upPressed == true){
                 direction = Direction.UP;
@@ -83,6 +122,7 @@ public class Player extends Entity{
             //Check Entity Collision
             int npxIndex = gp.cChecker.checkEntity(this, gp.npc);
             interactNPC(npxIndex);
+            gp.cChecker.checkEntity(this, gp.monster);
             // If collision is false, player can move
             if(collisionOn == false){
                 moveInDirection();
@@ -99,7 +139,17 @@ public class Player extends Entity{
 
     }
 
+    private void swingSword(){
+        swingCounter--;
 
+        Rectangle sword = new Rectangle(worldX + direction.dx * SWORD_REACH, worldY + direction.dy * SWORD_REACH, gp.tileSize, gp.tileSize);
+        for(Entity monster : gp.monster){
+            if(monster != null && sword.intersects(monster.getBody()) && monster.takeHit()){
+                gp.playSE(Sound.HIT);
+                monster.push(direction);
+            }
+        }
+    }
 
     public void pickUpObject(int i){
         if(i != 999){
@@ -138,7 +188,7 @@ public class Player extends Entity{
                     gp.playSE(2);
                     gp.storyStage = StoryStage.HAS_SWORD;
                     gp.obj[i] = null;
-                    gp.ui.showMessage("You got the wizard's sword!");
+                    gp.ui.showMessage("You got the sword! Left click to swing.");
                     break;
             }
         } else {
@@ -157,7 +207,35 @@ public class Player extends Entity{
     }
 
     public void draw(Graphics2D g2){
-        BufferedImage image = getCurrentSprite();
-        g2.drawImage(image, screenX, screenY, null);
+        if(swingCounter > 0){
+            drawSword(g2);
+        }
+        if(!isBlinkedOff()){
+            BufferedImage image = getCurrentSprite();
+            g2.drawImage(image, screenX, screenY, null);
+        }
+    }
+
+    private void drawSword(Graphics2D g2){
+        BufferedImage sword = switch(direction){
+            case UP -> swordUp;
+            case DOWN -> swordDown;
+            case LEFT -> swordLeft;
+            case RIGHT -> swordRight;
+        };
+        g2.drawImage(sword, screenX + direction.dx * SWORD_REACH, screenY + direction.dy * SWORD_REACH, null);
+
+        // White trail that follows the blade
+        int middleAngle = switch(direction){
+            case RIGHT -> 0;
+            case UP -> 90;
+            case LEFT -> 180;
+            case DOWN -> 270;
+        };
+        int trail = SWING_ANGLE * (SWING_FRAMES - swingCounter) / SWING_FRAMES;
+        int size = gp.tileSize + SWORD_REACH * 2;
+        g2.setColor(SWING_COLOR);
+        g2.setStroke(new BasicStroke(5));
+        g2.drawArc(screenX - SWORD_REACH, screenY - SWORD_REACH, size, size, middleAngle + SWING_ANGLE / 2, -trail);
     }
 }

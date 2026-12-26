@@ -6,7 +6,8 @@ import java.awt.event.KeyListener;
 public class KeyHandler implements KeyListener {
 
     GamePanel gp;
-    public boolean upPressed, downPressed, leftPressed, rightPressed, enteredPressed;
+    public boolean upPressed, downPressed, leftPressed, rightPressed, enteredPressed, attackPressed;
+    private boolean spaceHeld = false;
 
     public boolean checkDrawTime = false;
 
@@ -47,6 +48,10 @@ public class KeyHandler implements KeyListener {
             if(code == KeyEvent.VK_ENTER){
                 enteredPressed = true;
             }
+            // A held key repeats itself: only the first press swings the sword
+            if(code == KeyEvent.VK_SPACE && !spaceHeld){
+                attackPressed = true;
+            }
 
             if(code == KeyEvent.VK_T){
                 if(checkDrawTime == false) {
@@ -62,10 +67,14 @@ public class KeyHandler implements KeyListener {
                 gp.gameState = GameState.PLAY;
             }
         }
-        else if(gp.gameState == GameState.DIALOGUE){
+        else if(gp.gameState == GameState.DIALOGUE || gp.gameState == GameState.KNOCKED_OUT){
             if(code == KeyEvent.VK_ENTER){
                 gp.ui.nextDialogue();
             }
+        }
+
+        if(code == KeyEvent.VK_SPACE){
+            spaceHeld = true;
         }
     }
 
@@ -84,6 +93,9 @@ public class KeyHandler implements KeyListener {
         }
         if(code == KeyEvent.VK_D){
             rightPressed = false;
+        }
+        if(code == KeyEvent.VK_SPACE){
+            spaceHeld = false;
         }
     }
 }

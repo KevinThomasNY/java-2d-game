@@ -2,6 +2,7 @@ package entity;
 
 import main.Direction;
 import main.GamePanel;
+import main.Sound;
 
 import java.awt.Rectangle;
 
@@ -10,6 +11,8 @@ import java.awt.Rectangle;
  */
 public class MON_Zombie extends Entity{
 
+    private static final int MAX_LIFE = 2;
+    private static final int SAFE_FRAMES = 20;
     private static final int WALK_SPEED = 1;
     private static final int CHASE_SPEED = 2;
     private static final int NOTICE_STEPS = 5; // how many tiles away he notices the player
@@ -21,6 +24,10 @@ public class MON_Zombie extends Entity{
         solidArea = new Rectangle(gp.player.solidArea);
         solidAreaDefaultX = solidArea.x;
         solidAreaDefaultY = solidArea.y;
+
+        maxLife = MAX_LIFE;
+        life = maxLife;
+        safeFrames = SAFE_FRAMES;
 
         direction = Direction.DOWN;
         getImage();
@@ -35,6 +42,24 @@ public class MON_Zombie extends Entity{
         left2 = setup("/monster/zombie_left_2");
         right1 = setup("/monster/zombie_right_1");
         right2 = setup("/monster/zombie_right_2");
+    }
+
+    public void update(){
+        updateSafeCounter();
+
+        if(pushCounter > 0){
+            movePushed();
+        } else if(life > 0){
+            super.update();
+        } else if(safeCounter == 0){
+            gone = true; // has finished blinking
+        }
+    }
+
+    public void touchPlayer(){
+        if(life > 0 && gp.player.takeHit()){
+            gp.playSE(Sound.HURT);
+        }
     }
 
     public void setAction(){

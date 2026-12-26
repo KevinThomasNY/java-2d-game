@@ -54,6 +54,7 @@ public class GamePanel extends JPanel implements Runnable {
         this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
         this.addKeyListener(keyH);
+        this.addMouseListener(new MouseHandler(this));
         this.setFocusable(true);
     }
 
@@ -113,6 +114,9 @@ public class GamePanel extends JPanel implements Runnable {
         for(int i = 0; i < entities.length; i++){
             if(entities[i] != null){
                 entities[i].update();
+                if(entities[i].gone){
+                    entities[i] = null;
+                }
             }
         }
     }
@@ -124,7 +128,11 @@ public class GamePanel extends JPanel implements Runnable {
 
         long drawStart = startDrawTimer();
 
-        drawGameElements(g2);
+        if(gameState == GameState.KNOCKED_OUT){
+            player.draw(g2); // alone in the dark
+        } else {
+            drawGameElements(g2);
+        }
         ui.draw(g2);
 
         endDrawTimer(g2, drawStart);
@@ -151,10 +159,10 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void drawEntities(Graphics2D g2, Entity[] entities) {
-        for(int i = 0; i < entities.length; i++){
-            if(entities[i] != null){
-                entities[i].draw(g2);
-                tileM.drawWaterOver(g2, entities[i]);
+        for(Entity entity : entities){
+            if(entity != null){
+                entity.draw(g2);
+                tileM.drawWaterOver(g2, entity);
             }
         }
     }

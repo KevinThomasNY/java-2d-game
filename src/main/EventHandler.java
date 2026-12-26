@@ -1,10 +1,15 @@
 package main;
 
-import entity.Player;
-
 import java.awt.*;
 
 public class EventHandler {
+
+    // What you hear when you lose, one for each level
+    private static final String[] KNOCKED_OUT_LINES = {
+        "Everything goes dark...\n\nFar away, a dog barks.",
+        "Everything goes dark...\n\nCloser now, the dog barks again.",
+        "Everything goes dark...\nThe barking is right behind\nthe wall. Get up!"
+    };
 
     GamePanel gp;
     Rectangle eventRect;
@@ -35,7 +40,7 @@ public class EventHandler {
     private void checkIslandEvents() {
         // Cave entrance at (10, 10)
         if (hit(10, 10, "any")) {
-            if (gp.storyStage == StoryStage.HAS_SWORD) {
+            if (gp.storyStage.hasSword()) {
                 transitionToMap(MapType.CAVE_01);
             } else {
                 gp.ui.showMessage("It's too dangerous without a sword!");
@@ -44,6 +49,11 @@ public class EventHandler {
     }
 
     private void checkMazeEvents() {
+        if (gp.player.life <= 0) {
+            knockOut();
+            return;
+        }
+
         // Check if player reached the exit
         if (gp.mapManager.hasExit()) {
             int exitCol = gp.mapManager.getExitCol();
@@ -52,13 +62,23 @@ public class EventHandler {
             if (hit(exitCol, exitRow, "any")) {
                 // Only teleport if player has key (door was opened)
                 if (gp.player.hasKey) {
-                    gp.player.hasKey = false;
-                    
                     MapType nextMap = gp.currentMap.getNextMap();
                     transitionToMap(nextMap);
                 }
             }
         }
+    }
+
+    /**
+     * The player wakes up at the start of the same level, in a new maze.
+     */
+    private void knockOut() {
+        gp.ui.messageOn = false;
+        gp.ui.showDialogue(KNOCKED_OUT_LINES[gp.currentMap.getLevel() - 1]);
+        gp.gameState = GameState.KNOCKED_OUT;
+
+        gp.player.direction = Direction.DOWN;
+        transitionToMap(gp.currentMap);
     }
 
     /**
@@ -77,8 +97,8 @@ public class EventHandler {
         gp.player.worldX = gp.tileSize * spawnCol;
         gp.player.worldY = gp.tileSize * spawnRow;
 
-        // Reset player speed
-        gp.player.speed = Player.DEFAULT_SPEED;
+        // Reset player speed, key and hearts
+        gp.player.resetForNewMap();
 
         // Clear and reload assets
         clearAssets();
